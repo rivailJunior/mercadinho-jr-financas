@@ -3,18 +3,14 @@
 import { cn } from "@/lib/utils";
 import { BarChart3, Home, PiggyBank } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 type NavItem = "caixa" | "relatorio" | "financas" | "caderninho";
 
-interface BottomNavProps {
-  active?: NavItem;
-}
-
 const NAV_ITEMS: { id: NavItem; label: string; icon: typeof Home; href?: string }[] = [
-  { id: "caixa", label: "Caixa de Hoje", icon: Home, href: "/" },
+  { id: "caixa", label: "Hoje", icon: Home, href: "/" },
   { id: "relatorio", label: "Relatório", icon: BarChart3, href: "/relatorio" },
   { id: "financas", label: "Finanças", icon: PiggyBank, href: "/financas" },
-  // { id: "caderninho", label: "Caderninho", icon: PlusCircle },
 ];
 
 const itemClass = (isActive: boolean) =>
@@ -32,7 +28,7 @@ const NavItemContent = ({
     <div
       className={cn(
         "flex flex-1 flex-col items-center gap-1 py-1",
-        isActive ? "bg-brand-blue rounded-lg" : "text-slate-400",
+        isActive ? "rounded-md bg-brand-blue/50" : "text-white/50",
       )}
     >
       <Icon className={`h-6 w-6 stroke-2 ${isActive ? "text-white" : ""}`} />
@@ -48,10 +44,17 @@ const NavItemContent = ({
   );
 };
 
-export const BottomNav = ({ active = "caixa" }: BottomNavProps) => {
+export const BottomNav = () => {
+  const pathname = usePathname();
+  const active: NavItem =
+    NAV_ITEMS.find((item) =>
+      item.href === "/"
+        ? pathname === "/"
+        : item.href && pathname.startsWith(item.href),
+    )?.id ?? "caixa";
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-20 mx-auto flex w-full max-w-md items-center justify-around border-t border-slate-100 bg-white px-3 py-2.5 shadow-lg"
+      className="fixed inset-x-0 bottom-0 z-20 mx-auto flex w-full max-w-md items-center justify-around border-t border-white px-3 bg-brand-blue"
       aria-label="Navegação principal"
     >
       {NAV_ITEMS.map((item) => {
