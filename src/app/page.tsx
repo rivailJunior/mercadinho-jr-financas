@@ -1,5 +1,4 @@
 import {
-  BottomNav,
   FechamentoCaixaForm,
   WeeklyChart,
   YearlyChart,

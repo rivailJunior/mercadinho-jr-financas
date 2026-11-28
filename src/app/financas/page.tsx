@@ -1,5 +1,4 @@
 import {
-  BottomNav,
   FinancialActions,
   FinancialDashboard,
   GreetingHeader,
@@ -37,8 +36,6 @@ export default async function FinancasPage() {
           </p>
         )}
       </div>
-
-      <BottomNav active="financas" />
     </main>
   );
 }

@@ -1,4 +1,4 @@
-import { BottomNav, GreetingHeader, RelatorioScreen } from "@/components";
+import { GreetingHeader, RelatorioScreen } from "@/components";
 import { currentMonthKey, isValidISODate, isValidMonthKey } from "@/lib/dates";
 import { getMonthlyReport } from "@/lib/report-data";
 
@@ -22,7 +22,6 @@ export default async function RelatorioPage({ searchParams }: RelatorioPageProps
         <RelatorioScreen report={report} diaSelecionado={diaSelecionado} />
       </div>
 
-      <BottomNav active="relatorio" />
     </main>
   );
 }
