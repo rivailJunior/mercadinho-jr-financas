@@ -9,6 +9,7 @@ import {
 } from "@/components/cash-entry-card";
 import { CurrencyInput } from "@/components/currency-input";
 import { daysAgoISODate, formatShortISODate } from "@/lib/dates";
+import { useDelayedUnmount } from "@/lib/use-delayed-unmount";
 import { cn } from "@/lib/utils";
 import { CheckCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -69,7 +70,9 @@ export const RetroactiveEntryCard = ({ isOpen, onClose }: RetroactiveEntryCardPr
     handleReset();
   }, [onClose, handleReset]);
 
-  if (!isOpen) return null;
+  const { mounted, leaving, finishExit } = useDelayedUnmount(isOpen);
+
+  if (!mounted) return null;
 
   const yesterdayISO = daysAgoISODate(1);
   const dayBeforeISO = daysAgoISODate(2);
@@ -78,7 +81,10 @@ export const RetroactiveEntryCard = ({ isOpen, onClose }: RetroactiveEntryCardPr
     <dialog
       open
       aria-labelledby="retroactive-title"
-      className="fixed inset-0 z-30 m-0 flex h-full max-h-none w-full max-w-none items-end justify-center border-0 bg-slate-900/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className={cn(
+        "fixed inset-0 z-30 m-0 flex h-full max-h-none w-full max-w-none items-end justify-center border-0 bg-slate-900/60 p-0 backdrop-blur-sm sm:items-center sm:p-4",
+        leaving ? "animate-backdrop-out" : "animate-backdrop-in",
+      )}
       onClick={(e) => {
         if (e.target === e.currentTarget) handleClose();
       }}
@@ -86,7 +92,15 @@ export const RetroactiveEntryCard = ({ isOpen, onClose }: RetroactiveEntryCardPr
         if (e.key === "Escape") handleClose();
       }}
     >
-      <div className="max-h-[90vh] w-full max-w-md space-y-4 overflow-y-auto rounded-t-4xl bg-white p-6 shadow-2xl sm:rounded-3xl">
+      <div
+        className={cn(
+          "max-h-[90vh] w-full max-w-md space-y-4 overflow-y-auto rounded-t-4xl bg-white p-6 shadow-2xl sm:rounded-3xl",
+          leaving ? "animate-sheet-out" : "animate-sheet-in",
+        )}
+        onAnimationEnd={(e) => {
+          if (leaving && e.target === e.currentTarget) finishExit();
+        }}
+      >
         <div className="flex items-center justify-between border-b border-slate-100 pb-2">
           <div className="flex items-center gap-2">
             <span className="text-2xl">📅</span>
