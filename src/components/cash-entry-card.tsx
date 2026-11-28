@@ -1,10 +1,11 @@
 "use client";
 
+import { CalendarPopup } from "@/components/calendar-popup";
 import { CurrencyInput } from "@/components/currency-input";
 import { formatShortISODate, todayISODate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import type { CashEntry } from "@/types/cashClosing";
-import { CheckCircle } from "lucide-react";
+import { CheckCircle, ChevronDown } from "lucide-react";
 import { useCallback, useState } from "react";
 
 type ActiveTab = "entrada" | "saida";
@@ -37,6 +38,9 @@ interface CashEntryCardProps {
   onSaveEntrada: () => void;
   onSaveSaida: () => void;
   isSaving: boolean;
+  /** YYYY-MM-DD date the entry will be recorded on. */
+  selectedDate: string;
+  onSelectedDateChange: (date: string) => void;
 }
 
 export const ContaSelector = <T extends string>({
@@ -85,8 +89,12 @@ export const CashEntryCard = ({
   onSaveEntrada,
   onSaveSaida,
   isSaving,
+  selectedDate,
+  onSelectedDateChange,
 }: CashEntryCardProps) => {
   const [activeTab, setActiveTab] = useState<ActiveTab>("entrada");
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const isToday = selectedDate === todayISODate();
 
   const handleCashFieldChange = useCallback(
     (field: keyof CashEntry) => (value: number) => {
@@ -100,16 +108,43 @@ export const CashEntryCard = ({
       className="rounded-3xl border border-indigo-50/50 bg-white p-5 shadow-soft"
       aria-labelledby="cash-entry-title"
     >
-      <div className="mb-4 flex items-center justify-between">
+      <div className="relative mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 animate-ping rounded-full bg-emerald-500" />
           <h2 id="cash-entry-title" className="text-base font-bold text-slate-700">
             Anotar Caixa do Dia
           </h2>
         </div>
-        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-500">
-          Hoje: {formatShortISODate(todayISODate())}
-        </span>
+        <div>
+          <button
+            type="button"
+            aria-expanded={calendarOpen}
+            aria-haspopup="dialog"
+            onClick={() => setCalendarOpen((open) => !open)}
+            className={cn(
+              "flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors",
+              isToday
+                ? "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                : "bg-amber-100 text-amber-800 hover:bg-amber-200",
+            )}
+          >
+            {isToday
+              ? `Hoje: ${formatShortISODate(selectedDate)}`
+              : `Lançando em ${formatShortISODate(selectedDate)}`}
+            <ChevronDown
+              className={cn("h-3 w-3 transition-transform", calendarOpen && "rotate-180")}
+              aria-hidden="true"
+            />
+          </button>
+          {calendarOpen && (
+            <CalendarPopup
+              mesAtual={selectedDate.slice(0, 7)}
+              diaSelecionado={selectedDate}
+              onSelect={onSelectedDateChange}
+              onClose={() => setCalendarOpen(false)}
+            />
+          )}
+        </div>
       </div>
 
       {/* Tabs */}

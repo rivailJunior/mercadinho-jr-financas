@@ -30,6 +30,7 @@
   --animate-sheet-out: sheet-out 0.25s ease-in forwards;
   --animate-modal-in: modal-in 0.2s cubic-bezier(0.23, 1, 0.32, 1);
   --animate-modal-out: modal-out 0.15s ease-in forwards;
+  --animate-popover-in: popover-in 0.18s cubic-bezier(0.23, 1, 0.32, 1);
 
   @keyframes toast-in {
     from {
@@ -90,6 +91,13 @@
       opacity: 0;
     }
   }
+
+  @keyframes popover-in {
+    from {
+      transform: scale(0.96) translateY(-4px);
+      opacity: 0;
+    }
+  }
 }
 
 body {
@@ -131,6 +139,12 @@ input[type="number"]::-webkit-outer-spin-button {
 
   @keyframes modal-out {
     to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes popover-in {
+    from {
       opacity: 0;
     }
   }

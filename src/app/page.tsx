@@ -30,11 +30,9 @@ export default async function Home() {
         <YearlySummaryCard summary={{ totalEntradas: yearly.entrada, totalSaidas: yearly.saida }} />
         <WeeklyChart data={weeklyData} />
         <YearlyChart data={yearlyData} />
-
-        {/* <WhatsAppHelpLink /> */}
       </div>
 
-      <BottomNav />
+
     </main>
   );
 }

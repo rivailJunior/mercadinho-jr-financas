@@ -8,7 +8,6 @@ export { YearlySummaryCard } from "./yearly-summary-card";
 export { WeeklyChart } from "./weekly-chart";
 export { YearlyChart } from "./yearly-chart";
 export { WhatsAppHelpLink } from "./whatsapp-help-link";
-export { RetroactiveEntryCard } from "./retroactive-entry-card";
 export { FechamentoCaixaForm } from "./fechamento-caixa-form";
 export { BottomNav } from "./bottom-nav";
 export { Toast } from "./toast";
