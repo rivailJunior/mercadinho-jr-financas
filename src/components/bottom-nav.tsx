@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { BarChart3, Home, PiggyBank } from "lucide-react";
+import { ChartArea, Home, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -9,8 +9,8 @@ type NavItem = "caixa" | "relatorio" | "financas" | "caderninho";
 
 const NAV_ITEMS: { id: NavItem; label: string; icon: typeof Home; href?: string }[] = [
   { id: "caixa", label: "Hoje", icon: Home, href: "/" },
-  { id: "relatorio", label: "Relatório", icon: BarChart3, href: "/relatorio" },
-  { id: "financas", label: "Finanças", icon: PiggyBank, href: "/financas" },
+  { id: "relatorio", label: "Relatório", icon: ChartArea, href: "/relatorio" },
+  { id: "financas", label: "Finanças", icon: Wallet, href: "/financas" },
 ];
 
 const itemClass = (isActive: boolean) =>
@@ -28,14 +28,14 @@ const NavItemContent = ({
     <div
       className={cn(
         "flex flex-1 flex-col items-center pb-2",
-        isActive ? "border-brand-blue" : "text-white/50",
+        isActive ? "border-brand-blue border-b-3" : "text-white",
       )}
     >
-      <Icon className={`h-6 w-6 stroke-2 ${isActive ? "text-brand-blue" : "text-brand-blue"}`} />
+      <Icon className={`h-6 w-6 stroke-2 ${isActive ? "text-brand-blue" : "text-brand-blue/40"}`} />
       <span
         className={cn(
           "text-[10px] tracking-regular",
-          isActive ? "font-bold text-brand-blue" : "font-bold text-brand-blue",
+          isActive ? "font-bold text-brand-blue" : "font-bold text-brand-blue/40",
         )}
       >
         {item.label}
@@ -63,7 +63,6 @@ export const BottomNav = () => {
             key={item.id}
             href={item.href}
             aria-current={isActive ? "page" : undefined}
-          // className={itemClass(isActive)}
           >
             <NavItemContent item={item} isActive={isActive} />
           </Link>
