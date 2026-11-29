@@ -1,9 +1,4 @@
-import {
-  FechamentoCaixaForm,
-  WeeklyChart,
-  YearlyChart,
-  YearlySummaryCard,
-} from "@/components";
+import { FechamentoCaixaForm, WeeklyChart, YearlyChart, YearlySummaryCard } from "@/components";
 import {
   getTodayTotals,
   getWeeklyData,

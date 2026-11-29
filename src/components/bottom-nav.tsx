@@ -48,9 +48,7 @@ export const BottomNav = () => {
   const pathname = usePathname();
   const active: NavItem =
     NAV_ITEMS.find((item) =>
-      item.href === "/"
-        ? pathname === "/"
-        : item.href && pathname.startsWith(item.href),
+      item.href === "/" ? pathname === "/" : item.href && pathname.startsWith(item.href),
     )?.id ?? "caixa";
   return (
     <nav
