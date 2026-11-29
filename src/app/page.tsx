@@ -30,8 +30,6 @@ export default async function Home() {
         <WeeklyChart data={weeklyData} />
         <YearlyChart data={yearlyData} />
       </div>
-
-
     </main>
   );
 }
