@@ -51,45 +51,6 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
     <div className="space-y-6">
       {/* Posição consolidada */}
       <section aria-labelledby="posicao-title">
-        <div className="mb-3 flex items-center justify-between">
-          <h2
-            id="posicao-title"
-            className="text-sm font-bold uppercase tracking-wider text-slate-500"
-          >
-            Posição Financeira
-          </h2>
-        </div>
-
-        {/* Onde o dinheiro está */}
-        <section
-          aria-labelledby="contas-title"
-          className="rounded-3xl border border-slate-100 bg-white p-5 shadow-soft mb-6 bg-red-500"
-        >
-          <div className="mb-3 flex items-center gap-3 ">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-100 text-sky-700">
-              <Wallet className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <h3 id="contas-title" className="text-sm font-extrabold leading-snug text-slate-800">
-              Onde está o dinheiro?
-            </h3>
-          </div>
-          <ul className="space-y-2.5 border-t border-slate-100 pt-2">
-            {contas.length === 0 && (
-              <li className="py-1 text-xs text-slate-500">
-                Nenhuma conta cadastrada. Configure caixa físico e maquininha.
-              </li>
-            )}
-            {contas.map((c) => (
-              <li key={c.id} className="flex items-center justify-between py-1 text-xs">
-                <span className="font-medium text-slate-600">{c.nome}</span>
-                <span className="tabular-nums font-bold text-slate-800">
-                  {formatCents(c.saldoAtual)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
         <div className="grid grid-cols-2 gap-3.5">
           <SummaryCardItem
             label="Saldo Total"
@@ -139,17 +100,43 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
         </div>
       </section>
 
-      {/* Reservas / envelopes */}
+      {/* Onde o dinheiro está */}
       <section
+        aria-labelledby="contas-title"
+        className="rounded-3xl border border-slate-100 bg-white p-5 shadow-soft mb-6"
+      >
+        <div className="mb-3 flex items-center gap-3 ">
+          <Wallet className="h-5 w-5" aria-hidden="true" />
+          <h3 id="contas-title" className="text-sm font-extrabold leading-snug text-slate-800">
+            Como está dividido?
+          </h3>
+        </div>
+        <ul className="space-y-2.5 border-t border-slate-100 pt-2">
+          {contas.length === 0 && (
+            <li className="py-1 text-xs text-slate-500">
+              Nenhuma conta cadastrada. Configure caixa físico e maquininha.
+            </li>
+          )}
+          {contas.map((c) => (
+            <li key={c.id} className="flex items-center justify-between py-1 text-xs">
+              <span className="font-regular font-bold">{c.nome}</span>
+              <span className="tabular-nums font-bold ">
+                {formatCents(c.saldoAtual)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Reservas / envelopes */}
+      {/* <section
         aria-labelledby="reservas-title"
         className="rounded-3xl border border-slate-100 bg-white p-5 shadow-soft"
       >
         <div className="mb-3 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700">
-            <PiggyBank className="h-5 w-5" aria-hidden="true" />
-          </div>
+          <PiggyBank className="h-5 w-5" aria-hidden="true" />
           <h3 id="reservas-title" className="text-sm font-extrabold leading-snug text-slate-800">
-            Total Reservado - Envelopes
+            Total Reservado - Fixos
           </h3>
         </div>
         <ul className="space-y-3 border-t border-slate-100 pt-3">
@@ -204,23 +191,21 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
             </li>
           )}
         </ul>
-      </section>
+      </section> */}
 
       {/* Contas fixas do mês */}
       <section
         aria-labelledby="compromissos-title"
-        className="rounded-3xl border border-slate-100 bg-white p-5 shadow-soft"
+        className="rounded-3xl border border-slate-100 bg-white p-5 shadow-card-purple"
       >
         <div className="mb-3 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
-            <CalendarClock className="h-5 w-5" aria-hidden="true" />
-          </div>
+          <CalendarClock className="h-5 w-5" aria-hidden="true" />
           <div>
             <h3
               id="compromissos-title"
               className="text-sm font-extrabold leading-snug text-slate-800"
             >
-              Contas fixas do mês
+              Contas Mensal
             </h3>
             <p className="text-xs text-slate-500">Cada conta tem seu dia de vencimento.</p>
           </div>
@@ -257,17 +242,17 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
             );
           })}
         </ul>
-        {contasFixas.length > 0 && (
-          <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
-            <span className="font-medium text-slate-500">Total do mês</span>
-            <span className="tabular-nums font-bold text-slate-800">
-              {formatCents(totalArrecadado)}
-              <span className="font-normal text-slate-400"> de </span>
-              {formatCents(totalPrevistoDeContasFixasMensal)}
-            </span>
-          </div>
-        )}
-      </section>
-    </div>
+        {
+          contasFixas.length > 0 && (
+            <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+              <span className="font-medium text-slate-500">Total a pagar</span>
+              <span className="tabular-nums font-bold text-slate-800">
+                {formatCents(totalPrevistoDeContasFixasMensal)}
+              </span>
+            </div>
+          )
+        }
+      </section >
+    </div >
   );
 };
