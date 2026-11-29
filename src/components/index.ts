@@ -22,4 +22,5 @@ export { FinancialDashboard } from "./financial-dashboard";
 export { SelectField } from "./select-field";
 export { FinancialActions } from "./financial-actions";
 export { DailyProvisionCard } from "./daily-provision-card";
+export { MonthlyBillsCard } from "./monthly-bills-card";
 export { LogoutButton } from "./logout-button";

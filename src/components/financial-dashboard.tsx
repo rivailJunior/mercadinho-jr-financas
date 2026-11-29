@@ -1,7 +1,8 @@
+import { MonthlyBillsCard } from "@/components/monthly-bills-card";
 import { SummaryCardItem } from "@/components/summary-card-item";
 import type { PainelFinanceiro } from "@/lib/finance/data";
 import { formatCents } from "@/lib/money";
-import { BadgePercent, CalendarClock, Landmark, PiggyBank, Wallet } from "lucide-react";
+import { BadgePercent, Landmark, PiggyBank, Wallet } from "lucide-react";
 
 interface FinancialDashboardProps {
   painel: PainelFinanceiro;
@@ -194,65 +195,7 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
       </section> */}
 
       {/* Contas fixas do mês */}
-      <section
-        aria-labelledby="compromissos-title"
-        className="rounded-3xl border border-slate-100 bg-white p-5 shadow-card-purple"
-      >
-        <div className="mb-3 flex items-center gap-3">
-          <CalendarClock className="h-5 w-5" aria-hidden="true" />
-          <div>
-            <h3
-              id="compromissos-title"
-              className="text-sm font-extrabold leading-snug text-slate-800"
-            >
-              Contas Mensal
-            </h3>
-            <p className="text-xs text-slate-500">Cada conta tem seu dia de vencimento.</p>
-          </div>
-        </div>
-        <ul className="space-y-3 border-t border-slate-100 pt-3">
-          {contasFixas.length === 0 && (
-            <li className="py-1 text-xs text-slate-500">Nenhuma conta fixa cadastrada.</li>
-          )}
-          {contasFixas.map((c) => {
-            const total = c.valorEfetivo ?? c.valorPrevisto;
-            const falta = Math.max(0, total - c.valorPago);
-            return (
-              <li key={c.id} className="text-xs">
-                <div className="flex items-center justify-between py-0.5">
-                  <span className="font-medium text-slate-600">{c.nome}</span>
-                  <span className="tabular-nums font-bold text-slate-800">
-                    {formatCents(falta)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between font-normal text-slate-400">
-                  {c.vencimento ? (
-                    <span>
-                      vence {c.vencimento.slice(8, 10)}/{c.vencimento.slice(5, 7)}
-                    </span>
-                  ) : (
-                    <span />
-                  )}
-                  <span className="tabular-nums">
-                    {c.valorPago > 0 && `pago ${formatCents(c.valorPago)} · `}
-                    {formatCents(Math.round(total / 30))}/dia
-                  </span>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-        {
-          contasFixas.length > 0 && (
-            <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
-              <span className="font-medium text-slate-500">Total a pagar</span>
-              <span className="tabular-nums font-bold text-slate-800">
-                {formatCents(totalPrevistoDeContasFixasMensal)}
-              </span>
-            </div>
-          )
-        }
-      </section >
-    </div >
+      <MonthlyBillsCard contasFixas={contasFixas} />
+    </div>
   );
 };
