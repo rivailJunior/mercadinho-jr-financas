@@ -273,3 +273,31 @@ export async function pagarCompromisso(input: {
   });
   return err(error);
 }
+
+/**
+ * Confirms the amount actually paid as the bill's real value for this cycle.
+ * Writes it to valor_efetivo — which takes precedence over valor_previsto — so
+ * the pending remainder drops to zero.
+ */
+export async function confirmarValorPagoCompromisso(input: {
+  compromissoId: string;
+  valorCentavos: number;
+}): Promise<SaveResult> {
+  const schema = z.object({
+    compromissoId: uuidSchema,
+    valorCentavos: centsSchema,
+  });
+  const parsed = schema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Dados de confirmação inválidos." };
+
+  const supabase = await createSupabaseClient();
+  const estabelecimentoId = await getEstabelecimentoId();
+  if (!estabelecimentoId) return { ok: false, error: "Estabelecimento não encontrado." };
+
+  const { error } = await supabase
+    .from("compromissos_financeiros")
+    .update({ valor_efetivo_centavos: assertCents(parsed.data.valorCentavos) })
+    .eq("id", parsed.data.compromissoId)
+    .eq("estabelecimento_id", estabelecimentoId);
+  return err(error);
+}

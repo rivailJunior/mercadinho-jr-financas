@@ -1,3 +1,4 @@
+import { ConfirmPaidAmountButton } from "@/components/confirm-paid-amount-button";
 import type { Compromisso } from "@/lib/finance";
 import type { Pagamento } from "@/lib/finance/data";
 import { formatCents } from "@/lib/money";
@@ -75,6 +76,13 @@ export const MonthlyBillsCard = ({ contasFixas, pagamentos }: MonthlyBillsCardPr
                   {formatCents(Math.round(total / 30))}/dia
                 </span>
               </div>
+              {pago && falta > 0 && (
+                <ConfirmPaidAmountButton
+                  compromissoId={c.id}
+                  nome={c.nome}
+                  valorPago={pagoEfetivo}
+                />
+              )}
             </li>
           );
         })}
