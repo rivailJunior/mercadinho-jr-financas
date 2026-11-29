@@ -30,8 +30,8 @@ export const FechamentoCaixaForm = ({ initialEntrada, initialSaida }: Fechamento
   const [isSaving, setIsSaving] = useState(false);
   const [toast, setToast] = useState<(ToastMessage & { id: number }) | null>(null);
 
-  const handleCashChange = useCallback((values: CashEntry) => {
-    setCashEntry(values);
+  const handleCashFieldChange = useCallback((field: keyof CashEntry, value: number) => {
+    setCashEntry((prev) => ({ ...prev, [field]: value }));
   }, []);
 
   const handleDismissToast = useCallback(() => setToast(null), []);
@@ -107,7 +107,7 @@ export const FechamentoCaixaForm = ({ initialEntrada, initialSaida }: Fechamento
       <div className="space-y-6 px-5 pt-5">
         <CashEntryCard
           cashValues={cashEntry}
-          onCashChange={handleCashChange}
+          onCashFieldChange={handleCashFieldChange}
           expenseValue={expenseValue}
           expenseDescription={expenseDescription}
           onExpenseValueChange={setExpenseValue}

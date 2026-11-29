@@ -34,7 +34,7 @@ export const CurrencyInput = ({
       {label && (
         <label
           htmlFor={id}
-          className="block text-xs font-bold uppercase tracking-wide text-slate-600"
+          className="block text-xs font-bold capitalize tracking-wide text-slate-600"
         >
           {label}
         </label>
