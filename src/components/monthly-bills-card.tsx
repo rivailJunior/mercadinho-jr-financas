@@ -9,10 +9,18 @@ interface MonthlyBillsCardProps {
 }
 
 export const MonthlyBillsCard = ({ contasFixas, pagamentos }: MonthlyBillsCardProps) => {
-  const totalAPagar = contasFixas.reduce((acc, c) => acc + (c.valorEfetivo ?? c.valorPrevisto), 0);
-  const contasPagas = new Set(
-    pagamentos.map((p) => p.compromissoNome).filter((nome): nome is string => nome != null),
-  );
+  const pagoPorConta = new Map<string, number>();
+  for (const p of pagamentos) {
+    if (p.compromissoNome != null) {
+      pagoPorConta.set(p.compromissoNome, (pagoPorConta.get(p.compromissoNome) ?? 0) + p.valor);
+    }
+  }
+  const faltaDe = (c: Compromisso) =>
+    Math.max(
+      0,
+      (c.valorEfetivo ?? c.valorPrevisto) - Math.max(c.valorPago, pagoPorConta.get(c.nome) ?? 0),
+    );
+  const totalAPagar = contasFixas.reduce((acc, c) => acc + faltaDe(c), 0);
 
   return (
     <section
@@ -37,8 +45,9 @@ export const MonthlyBillsCard = ({ contasFixas, pagamentos }: MonthlyBillsCardPr
         )}
         {contasFixas.map((c) => {
           const total = c.valorEfetivo ?? c.valorPrevisto;
-          const falta = Math.max(0, total - c.valorPago);
-          const pago = contasPagas.has(c.nome);
+          const falta = faltaDe(c);
+          const pagoEfetivo = Math.max(c.valorPago, pagoPorConta.get(c.nome) ?? 0);
+          const pago = pagoPorConta.has(c.nome);
           return (
             <li key={c.id} className="text-xs">
               <div className="flex items-center justify-between py-0.5">
@@ -62,7 +71,7 @@ export const MonthlyBillsCard = ({ contasFixas, pagamentos }: MonthlyBillsCardPr
                   <span />
                 )}
                 <span className="tabular-nums">
-                  {c.valorPago > 0 && `pago ${formatCents(c.valorPago)} · `}
+                  {pagoEfetivo > 0 && `pago ${formatCents(pagoEfetivo)} · `}
                   {formatCents(Math.round(total / 30))}/dia
                 </span>
               </div>
