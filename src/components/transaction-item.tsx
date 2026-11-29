@@ -2,12 +2,7 @@ import { formatLancamentoDate } from "@/lib/dates";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { cn } from "@/lib/utils";
 import type { Lancamento, LancamentoTipo } from "@/types/cashClosing";
-import {
-  HandCoins,
-  type LucideIcon,
-  Trash2,
-  LucideCreditCard
-} from "lucide-react";
+import { HandCoins, LucideCreditCard, type LucideIcon, Trash2 } from "lucide-react";
 
 const pickIcon = (descricao: string, tipo: LancamentoTipo, contaNome?: string): LucideIcon => {
   const d = contaNome?.toLowerCase() || descricao.toLowerCase();
@@ -39,7 +34,10 @@ export const TransactionItem = ({ lancamento, onDelete }: TransactionItemProps) 
         <div className="flex min-w-0 flex-col">
           {lancamento.contaNome ? (
             <span className="truncate text-sm font-bold leading-snug text-slate-900">
-              {isEntrada ? "Entrada" : "Saída"} - <span className="text-slate-500 font-normal text-sm lowercase">{lancamento.contaNome}</span>
+              {isEntrada ? "Entrada" : "Saída"} -{" "}
+              <span className="text-slate-500 font-normal text-sm lowercase">
+                {lancamento.contaNome}
+              </span>
             </span>
           ) : (
             <span className="truncate text-sm font-bold leading-snug text-slate-900">

@@ -1,8 +1,4 @@
-import {
-  FinancialActions,
-  FinancialDashboard,
-  OperationsHistoryCard,
-} from "@/components";
+import { FinancialActions, FinancialDashboard, OperationsHistoryCard } from "@/components";
 import { getPainelFinanceiro } from "@/lib/finance/data";
 
 export const dynamic = "force-dynamic";

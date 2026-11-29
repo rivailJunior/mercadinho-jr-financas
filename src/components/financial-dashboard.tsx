@@ -12,7 +12,6 @@ interface FinancialDashboardProps {
 export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
   const { posicao, contas, compromissos, pagoMes, pagamentos } = painel;
 
-
   const contaTon = painel.contas.filter((item) => {
     if (item.tipo === "BANCO") {
       return item;
@@ -27,13 +26,6 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
 
   const totalPrevistoDeContasFixasMensal = contasFixas.reduce(
     (acc, c) => acc + (c.valorEfetivo ?? c.valorPrevisto),
-    0,
-  );
-
-  // A compromisso that rolled to the next cycle reset valorPago to zero, but
-  // the payment still counts as money gathered this month — hence the max.
-  const totalArrecadado = contasFixas.reduce(
-    (acc, c) => acc + c.valorReservado + Math.max(c.valorPago, c.pagoNoMes ?? 0),
     0,
   );
 

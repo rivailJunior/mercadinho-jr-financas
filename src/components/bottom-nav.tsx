@@ -51,19 +51,12 @@ export const BottomNav = () => {
       item.href === "/" ? pathname === "/" : item.href && pathname.startsWith(item.href),
     )?.id ?? "caixa";
   return (
-    <nav
-      className="flex w-full justify-between flex flex-row"
-      aria-label="Navegação principal"
-    >
+    <nav className="flex w-full justify-between flex flex-row" aria-label="Navegação principal">
       {NAV_ITEMS.map((item) => {
         const isActive = item.id === active;
 
         return item.href ? (
-          <Link
-            key={item.id}
-            href={item.href}
-            aria-current={isActive ? "page" : undefined}
-          >
+          <Link key={item.id} href={item.href} aria-current={isActive ? "page" : undefined}>
             <NavItemContent item={item} isActive={isActive} />
           </Link>
         ) : (

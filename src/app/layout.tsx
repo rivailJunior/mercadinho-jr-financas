@@ -22,13 +22,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR">
-      <body className={`${plusJakartaSans.variable} font-[family-name:var(--font-plus-jakarta)]  bg-app-bg`}>
+      <body
+        className={`${plusJakartaSans.variable} font-[family-name:var(--font-plus-jakarta)]  bg-app-bg`}
+      >
         <GreetingHeader>
           <BottomNav />
         </GreetingHeader>
 
         {children}
-
       </body>
     </html>
   );

@@ -1,6 +1,5 @@
 import { TransactionItem } from "@/components/transaction-item";
 import type { Lancamento } from "@/types/cashClosing";
-import { ReceiptText } from "lucide-react";
 
 interface TransactionsCardProps {
   lancamentos: Lancamento[];
