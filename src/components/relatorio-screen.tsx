@@ -87,8 +87,6 @@ export const RelatorioScreen = ({ report, diaSelecionado }: RelatorioScreenProps
         onDelete={setDeleteTarget}
       />
 
-      {/* <WhatsAppHelpLink /> */}
-
       <DeleteLancamentoModal
         lancamento={deleteTarget}
         isDeleting={isDeleting}
