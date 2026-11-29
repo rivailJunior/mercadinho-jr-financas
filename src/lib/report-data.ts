@@ -12,7 +12,9 @@ export const getMonthlyReport = async (mes: string): Promise<MonthlyReport> => {
   const [{ data: lancamentos }, { data: resumo }] = await Promise.all([
     supabase
       .from("movimentacoes_financeiras")
-      .select("id, tipo, valor_centavos, descricao, data_referencia, origem_saida")
+      .select(
+        "id, tipo, valor_centavos, descricao, data_referencia, origem_saida, contas_financeiras!movimentacoes_financeiras_conta_id_fkey(nome)",
+      )
       .eq("natureza", "OPERACIONAL")
       .is("deleted_at", null)
       .gte("data_referencia", start)
@@ -44,6 +46,7 @@ export const getMonthlyReport = async (mes: string): Promise<MonthlyReport> => {
       l.descricao?.trim() || (l.tipo === "ENTRADA" ? "Entrada no caixa" : "Saída no caixa"),
     valor: (l.valor_centavos ?? 0) / 100,
     dataReferencia: l.data_referencia,
+    contaNome: (l.contas_financeiras as { nome?: string } | null)?.nome ?? null,
     origemSaida:
       l.origem_saida === "SALDO_ACUMULADO"
         ? "SALDO_ACUMULADO"

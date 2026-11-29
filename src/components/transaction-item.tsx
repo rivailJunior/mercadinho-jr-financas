@@ -2,24 +2,13 @@ import { formatLancamentoDate } from "@/lib/dates";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { cn } from "@/lib/utils";
 import type { Lancamento, LancamentoTipo } from "@/types/cashClosing";
-import {
-  Banknote,
-  Croissant,
-  HandCoins,
-  type LucideIcon,
-  ShoppingBasket,
-  Trash2,
-  Truck,
-  Zap,
-} from "lucide-react";
+import { HandCoins, LucideCreditCard, type LucideIcon, Trash2 } from "lucide-react";
 
-const pickIcon = (descricao: string, tipo: LancamentoTipo): LucideIcon => {
-  const d = descricao.toLowerCase();
-  if (/luz|energia|eletr|enel/.test(d)) return Zap;
-  if (/fornecedor|distribuidora|ceasa|entrega|mercadoria/.test(d)) return Truck;
-  if (/p[ãa]o|padaria|french/.test(d)) return Croissant;
-  if (/venda|balc[ãa]o|pix|cart[ãa]o/.test(d)) return Banknote;
-  return tipo === "ENTRADA" ? HandCoins : ShoppingBasket;
+const pickIcon = (descricao: string, tipo: LancamentoTipo, contaNome?: string): LucideIcon => {
+  const d = contaNome?.toLowerCase() || descricao.toLowerCase();
+  if (/maquininha/.test(d)) return LucideCreditCard;
+  if (/caixa físico|dinheiro/.test(d)) return HandCoins;
+  return tipo === "ENTRADA" ? HandCoins : LucideCreditCard;
 };
 
 interface TransactionItemProps {
@@ -29,27 +18,37 @@ interface TransactionItemProps {
 
 export const TransactionItem = ({ lancamento, onDelete }: TransactionItemProps) => {
   const isEntrada = lancamento.tipo === "ENTRADA";
-  const Icon = pickIcon(lancamento.descricao, lancamento.tipo);
+  const Icon = pickIcon(lancamento.descricao, lancamento.tipo, lancamento.contaNome || "");
 
   return (
     <article className="flex items-center justify-between gap-3 p-4 transition-colors odd:bg-slate-50/60 active:bg-slate-100/80">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <div
           className={cn(
-            "flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl",
+            "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
             isEntrada ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700",
           )}
         >
-          <Icon className="h-[22px] w-[22px]" aria-hidden="true" />
+          <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
         </div>
         <div className="flex min-w-0 flex-col">
-          <span className="truncate text-sm font-bold leading-snug text-slate-900">
-            {lancamento.descricao}
-          </span>
+          {lancamento.contaNome ? (
+            <span className="truncate text-sm font-bold leading-snug text-slate-900">
+              {isEntrada ? "Entrada" : "Saída"} -{" "}
+              <span className="text-slate-500 font-normal text-sm lowercase">
+                {lancamento.contaNome}
+              </span>
+            </span>
+          ) : (
+            <span className="truncate text-sm font-bold leading-snug text-slate-900">
+              {lancamento.descricao}
+            </span>
+          )}
           <div className="mt-0.5 flex items-center gap-2">
             <span className="text-xs font-medium text-slate-400">
               {formatLancamentoDate(lancamento.dataReferencia)}
             </span>
+
             {lancamento.origemSaida === "SALDO_ACUMULADO" && (
               <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-600">
                 do saldo
@@ -74,9 +73,9 @@ export const TransactionItem = ({ lancamento, onDelete }: TransactionItemProps) 
           type="button"
           aria-label={`Excluir ${lancamento.descricao}`}
           onClick={() => onDelete(lancamento)}
-          className="flex items-center justify-center rounded-xl bg-rose-50 p-2 text-rose-500 transition-all hover:bg-rose-100 active:scale-95"
+          className="flex items-center justify-center hover:bg-rose-100 active:scale-95"
         >
-          <Trash2 className="h-[18px] w-[18px]" aria-hidden="true" />
+          <Trash2 className="h-[20px] w-[20px] text-rose-600" aria-hidden="true" />
         </button>
       </div>
     </article>

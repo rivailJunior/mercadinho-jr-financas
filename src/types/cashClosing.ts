@@ -57,6 +57,8 @@ export interface Lancamento {
   valor: number;
   /** YYYY-MM-DD */
   dataReferencia: string;
+  /** Nome da conta financeira (Caixa físico, Maquininha, ...). */
+  contaNome?: string | null;
   /** Presente apenas em saídas: entrada do dia ou saldo acumulado. */
   origemSaida?: SaidaOrigem | null;
 }

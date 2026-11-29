@@ -7,10 +7,11 @@ import {
 } from "@/app/actions/financeiro";
 import type { MovimentoReserva, Pagamento, Transferencia } from "@/lib/finance/data";
 import { formatCents } from "@/lib/money";
+import { useDelayedUnmount } from "@/lib/use-delayed-unmount";
 import { cn } from "@/lib/utils";
 import { ArrowLeftRight, Check, ChevronDown, PiggyBank, ReceiptText, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 type Aba = "reservas" | "transferencias" | "pagamentos";
 
@@ -68,6 +69,12 @@ export const OperationsHistoryCard = ({
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { mounted, leaving, finishExit } = useDelayedUnmount(deleteTarget != null);
+
+  // Keep the last target so the dialog body doesn't collapse during the exit animation.
+  const lastTarget = useRef<DeleteTarget | null>(null);
+  if (deleteTarget) lastTarget.current = deleteTarget;
+  const shown = deleteTarget ?? lastTarget.current;
 
   const handleConfirm = async () => {
     if (!deleteTarget) return;
@@ -250,11 +257,14 @@ export const OperationsHistoryCard = ({
         </>
       )}
 
-      {deleteTarget && (
+      {mounted && shown && (
         <dialog
           open
           aria-labelledby="desfazer-aporte-title"
-          className="fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center border-0 bg-slate-900/50 p-4 backdrop-blur-sm"
+          className={cn(
+            "fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center border-0 bg-slate-900/50 p-4 backdrop-blur-sm",
+            leaving ? "animate-backdrop-out" : "animate-backdrop-in",
+          )}
           onClick={(e) => {
             if (e.target === e.currentTarget) setDeleteTarget(null);
           }}
@@ -262,32 +272,40 @@ export const OperationsHistoryCard = ({
             if (e.key === "Escape") setDeleteTarget(null);
           }}
         >
-          <div className="flex w-full max-w-xs flex-col items-center gap-3 rounded-3xl bg-white p-6 text-center shadow-2xl">
+          <div
+            className={cn(
+              "flex w-full max-w-xs flex-col items-center gap-3 rounded-3xl bg-white p-6 text-center shadow-2xl",
+              leaving ? "animate-modal-out" : "animate-modal-in",
+            )}
+            onAnimationEnd={(e) => {
+              if (leaving && e.target === e.currentTarget) finishExit();
+            }}
+          >
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-500">
               <Trash2 className="h-8 w-8" aria-hidden="true" />
             </div>
             <h3 id="desfazer-aporte-title" className="text-lg font-extrabold text-slate-900">
-              {deleteTarget.kind === "aporte" && "Desfazer este aporte?"}
-              {deleteTarget.kind === "transferencia" && "Desfazer esta transferência?"}
-              {deleteTarget.kind === "pagamento" && "Desfazer este pagamento?"}
+              {shown.kind === "aporte" && "Desfazer este aporte?"}
+              {shown.kind === "transferencia" && "Desfazer esta transferência?"}
+              {shown.kind === "pagamento" && "Desfazer este pagamento?"}
             </h3>
             <p className="text-sm font-medium text-slate-500">
-              {deleteTarget.kind === "aporte" && (
+              {shown.kind === "aporte" && (
                 <>
-                  Os {formatCents(deleteTarget.mov.valor)} guardados em &quot;
-                  {deleteTarget.mov.reservaNome}&quot; voltam para o saldo livre.
+                  Os {formatCents(shown.mov.valor)} guardados em &quot;
+                  {shown.mov.reservaNome}&quot; voltam para o saldo livre.
                 </>
               )}
-              {deleteTarget.kind === "transferencia" && (
+              {shown.kind === "transferencia" && (
                 <>
-                  Os {formatCents(deleteTarget.t.valor)} voltam para &quot;
-                  {deleteTarget.t.origemNome}&quot;.
+                  Os {formatCents(shown.t.valor)} voltam para &quot;
+                  {shown.t.origemNome}&quot;.
                 </>
               )}
-              {deleteTarget.kind === "pagamento" && (
+              {shown.kind === "pagamento" && (
                 <>
-                  Os {formatCents(deleteTarget.p.valor)} voltam para &quot;
-                  {deleteTarget.p.contaNome}&quot;, a conta reabre e a reserva é restaurada.
+                  Os {formatCents(shown.p.valor)} voltam para &quot;
+                  {shown.p.contaNome}&quot;, a conta reabre e a reserva é restaurada.
                 </>
               )}
             </p>
@@ -307,7 +325,7 @@ export const OperationsHistoryCard = ({
                 disabled={isDeleting}
                 className="h-12 w-full rounded-2xl bg-slate-100 text-sm font-bold text-slate-700 transition-transform hover:bg-slate-200 active:scale-95"
               >
-                {deleteTarget.kind === "aporte" ? "Não, Manter Guardado" : "Não, Manter"}
+                {shown.kind === "aporte" ? "Não, Manter Guardado" : "Não, Manter"}
               </button>
             </div>
           </div>

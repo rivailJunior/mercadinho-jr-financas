@@ -1,14 +1,16 @@
+import { AccountsBreakdownCard } from "@/components/accounts-breakdown-card";
+import { MonthlyBillsCard } from "@/components/monthly-bills-card";
 import { SummaryCardItem } from "@/components/summary-card-item";
 import type { PainelFinanceiro } from "@/lib/finance/data";
 import { formatCents } from "@/lib/money";
-import { BadgePercent, CalendarClock, Landmark, PiggyBank, Wallet } from "lucide-react";
+import { BadgePercent, Landmark, PiggyBank, Wallet } from "lucide-react";
 
 interface FinancialDashboardProps {
   painel: PainelFinanceiro;
 }
 
 export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
-  const { posicao, contas, reservas, compromissos, adiantadoFixas, pagoMes } = painel;
+  const { posicao, contas, compromissos, pagoMes, pagamentos } = painel;
 
   const contaTon = painel.contas.filter((item) => {
     if (item.tipo === "BANCO") {
@@ -18,19 +20,12 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
 
   // Reserves with nothing saved and no linked obligation have nothing to
   // show — hide them so the "Adiantado" line can take their place.
-  const reservasVisiveis = reservas.filter((r) => r.valorAtual > 0 || r.metaEfetiva != null);
+  // const reservasVisiveis = reservas.filter((r) => r.valorAtual > 0 || r.metaEfetiva != null);
 
   const contasFixas = [...compromissos].sort((a, b) => a.vencimento.localeCompare(b.vencimento));
 
   const totalPrevistoDeContasFixasMensal = contasFixas.reduce(
     (acc, c) => acc + (c.valorEfetivo ?? c.valorPrevisto),
-    0,
-  );
-
-  // A compromisso that rolled to the next cycle reset valorPago to zero, but
-  // the payment still counts as money gathered this month — hence the max.
-  const totalArrecadado = contasFixas.reduce(
-    (acc, c) => acc + c.valorReservado + Math.max(c.valorPago, c.pagoNoMes ?? 0),
     0,
   );
 
@@ -51,45 +46,6 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
     <div className="space-y-6">
       {/* Posição consolidada */}
       <section aria-labelledby="posicao-title">
-        <div className="mb-3 flex items-center justify-between">
-          <h2
-            id="posicao-title"
-            className="text-sm font-bold uppercase tracking-wider text-slate-500"
-          >
-            Posição Financeira
-          </h2>
-        </div>
-
-        {/* Onde o dinheiro está */}
-        <section
-          aria-labelledby="contas-title"
-          className="rounded-3xl border border-slate-100 bg-white p-5 shadow-soft mb-6 bg-red-500"
-        >
-          <div className="mb-3 flex items-center gap-3 ">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-100 text-sky-700">
-              <Wallet className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <h3 id="contas-title" className="text-sm font-extrabold leading-snug text-slate-800">
-              Onde está o dinheiro?
-            </h3>
-          </div>
-          <ul className="space-y-2.5 border-t border-slate-100 pt-2">
-            {contas.length === 0 && (
-              <li className="py-1 text-xs text-slate-500">
-                Nenhuma conta cadastrada. Configure caixa físico e maquininha.
-              </li>
-            )}
-            {contas.map((c) => (
-              <li key={c.id} className="flex items-center justify-between py-1 text-xs">
-                <span className="font-medium text-slate-600">{c.nome}</span>
-                <span className="tabular-nums font-bold text-slate-800">
-                  {formatCents(c.saldoAtual)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
         <div className="grid grid-cols-2 gap-3.5">
           <SummaryCardItem
             label="Saldo Total"
@@ -139,17 +95,18 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
         </div>
       </section>
 
+      {/* Onde o dinheiro está */}
+      <AccountsBreakdownCard contas={contas} />
+
       {/* Reservas / envelopes */}
-      <section
+      {/* <section
         aria-labelledby="reservas-title"
         className="rounded-3xl border border-slate-100 bg-white p-5 shadow-soft"
       >
         <div className="mb-3 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700">
-            <PiggyBank className="h-5 w-5" aria-hidden="true" />
-          </div>
+          <PiggyBank className="h-5 w-5" aria-hidden="true" />
           <h3 id="reservas-title" className="text-sm font-extrabold leading-snug text-slate-800">
-            Total Reservado - Envelopes
+            Total Reservado - Fixos
           </h3>
         </div>
         <ul className="space-y-3 border-t border-slate-100 pt-3">
@@ -204,70 +161,10 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
             </li>
           )}
         </ul>
-      </section>
+      </section> */}
 
       {/* Contas fixas do mês */}
-      <section
-        aria-labelledby="compromissos-title"
-        className="rounded-3xl border border-slate-100 bg-white p-5 shadow-soft"
-      >
-        <div className="mb-3 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
-            <CalendarClock className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div>
-            <h3
-              id="compromissos-title"
-              className="text-sm font-extrabold leading-snug text-slate-800"
-            >
-              Contas fixas do mês
-            </h3>
-            <p className="text-xs text-slate-500">Cada conta tem seu dia de vencimento.</p>
-          </div>
-        </div>
-        <ul className="space-y-3 border-t border-slate-100 pt-3">
-          {contasFixas.length === 0 && (
-            <li className="py-1 text-xs text-slate-500">Nenhuma conta fixa cadastrada.</li>
-          )}
-          {contasFixas.map((c) => {
-            const total = c.valorEfetivo ?? c.valorPrevisto;
-            const falta = Math.max(0, total - c.valorPago);
-            return (
-              <li key={c.id} className="text-xs">
-                <div className="flex items-center justify-between py-0.5">
-                  <span className="font-medium text-slate-600">{c.nome}</span>
-                  <span className="tabular-nums font-bold text-slate-800">
-                    {formatCents(falta)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between font-normal text-slate-400">
-                  {c.vencimento ? (
-                    <span>
-                      vence {c.vencimento.slice(8, 10)}/{c.vencimento.slice(5, 7)}
-                    </span>
-                  ) : (
-                    <span />
-                  )}
-                  <span className="tabular-nums">
-                    {c.valorPago > 0 && `pago ${formatCents(c.valorPago)} · `}
-                    {formatCents(Math.round(total / 30))}/dia
-                  </span>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-        {contasFixas.length > 0 && (
-          <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
-            <span className="font-medium text-slate-500">Total do mês</span>
-            <span className="tabular-nums font-bold text-slate-800">
-              {formatCents(totalArrecadado)}
-              <span className="font-normal text-slate-400"> de </span>
-              {formatCents(totalPrevistoDeContasFixasMensal)}
-            </span>
-          </div>
-        )}
-      </section>
+      <MonthlyBillsCard contasFixas={contasFixas} pagamentos={pagamentos} />
     </div>
   );
 };

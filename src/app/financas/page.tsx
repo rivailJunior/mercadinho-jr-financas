@@ -1,10 +1,4 @@
-import {
-  BottomNav,
-  FinancialActions,
-  FinancialDashboard,
-  GreetingHeader,
-  OperationsHistoryCard,
-} from "@/components";
+import { FinancialActions, FinancialDashboard, OperationsHistoryCard } from "@/components";
 import { getPainelFinanceiro } from "@/lib/finance/data";
 
 export const dynamic = "force-dynamic";
@@ -14,17 +8,15 @@ export default async function FinancasPage() {
 
   return (
     <main className="relative mx-auto flex min-h-screen w-full max-w-md flex-col overflow-hidden bg-app-bg pb-24 shadow-2xl">
-      <GreetingHeader />
-
       <div className="flex-1 space-y-6 px-5 pt-5 pb-6">
         {painel ? (
           <>
-            <FinancialDashboard painel={painel} />
             <FinancialActions
               contas={painel.contas}
               reservas={painel.reservas}
               compromissos={painel.compromissos}
             />
+            <FinancialDashboard painel={painel} />
             <OperationsHistoryCard
               movimentos={painel.movimentosReserva}
               transferencias={painel.transferencias}
@@ -37,8 +29,6 @@ export default async function FinancasPage() {
           </p>
         )}
       </div>
-
-      <BottomNav active="financas" />
     </main>
   );
 }

@@ -30,7 +30,7 @@ const navButtonClass =
 const pillClass = (active: boolean) =>
   cn(
     "flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition-all",
-    active ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200",
+    active ? "bg-brand-blue text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200",
   );
 
 export const MonthFilterCard = ({
@@ -62,7 +62,7 @@ export const MonthFilterCard = ({
           onClick={() => setCalendarOpen((open) => !open)}
           className="flex items-center gap-2 rounded-xl px-2 py-1 transition-colors hover:bg-slate-100"
         >
-          <Calendar className="h-5 w-5 fill-indigo-100 text-indigo-600" aria-hidden="true" />
+          <Calendar className="h-5 w-5" aria-hidden="true" />
           <span className="text-sm font-bold text-slate-800">{formatMonthLabel(mesAtual)}</span>
           <ChevronDown
             className={cn(

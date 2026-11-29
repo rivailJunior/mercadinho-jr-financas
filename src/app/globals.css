@@ -23,6 +23,15 @@
   --animate-toast-in: toast-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   --animate-toast-out: toast-out 0.3s ease-in forwards;
 
+  /* Dialog / sheet animations */
+  --animate-backdrop-in: backdrop-in 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-backdrop-out: backdrop-out 0.2s ease-in forwards;
+  --animate-sheet-in: sheet-in 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-sheet-out: sheet-out 0.25s ease-in forwards;
+  --animate-modal-in: modal-in 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-modal-out: modal-out 0.15s ease-in forwards;
+  --animate-popover-in: popover-in 0.18s cubic-bezier(0.23, 1, 0.32, 1);
+
   @keyframes toast-in {
     from {
       transform: translateY(-120%);
@@ -44,11 +53,56 @@
       opacity: 0;
     }
   }
+
+  @keyframes backdrop-in {
+    from {
+      background-color: transparent;
+    }
+  }
+
+  @keyframes backdrop-out {
+    to {
+      background-color: transparent;
+    }
+  }
+
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes sheet-out {
+    to {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes modal-in {
+    from {
+      transform: scale(0.96);
+      opacity: 0;
+    }
+  }
+
+  @keyframes modal-out {
+    to {
+      transform: scale(0.96);
+      opacity: 0;
+    }
+  }
+
+  @keyframes popover-in {
+    from {
+      transform: scale(0.96) translateY(-4px);
+      opacity: 0;
+    }
+  }
 }
 
 body {
   color: #1e293b;
-  background: #5c68f6;
+  background: transparent;
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -62,4 +116,36 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes sheet-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes modal-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes popover-in {
+    from {
+      opacity: 0;
+    }
+  }
 }

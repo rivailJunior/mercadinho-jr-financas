@@ -3,9 +3,8 @@
 import { saveEntrada, saveSaida } from "@/app/actions/lancamentos";
 import { CashEntryCard } from "@/components/cash-entry-card";
 import { DailySummaryCard } from "@/components/daily-summary-card";
-import { GreetingHeader } from "@/components/greeting-header";
-import { RetroactiveEntryCard } from "@/components/retroactive-entry-card";
 import { Toast, type ToastMessage } from "@/components/toast";
+import { todayISODate } from "@/lib/dates";
 import type { CashEntry, DailySummary } from "@/types/cashClosing";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
@@ -26,12 +25,12 @@ export const FechamentoCaixaForm = ({ initialEntrada, initialSaida }: Fechamento
   const [expenseDescription, setExpenseDescription] = useState("");
   const [entradaConta, setEntradaConta] = useState<"CAIXA_FISICO" | "MAQUININHA">("CAIXA_FISICO");
   const [saidaConta, setSaidaConta] = useState<"CAIXA_FISICO" | "MAQUININHA">("CAIXA_FISICO");
-  const [retroactiveOpen, setRetroactiveOpen] = useState(false);
+  const [dataReferencia, setDataReferencia] = useState(todayISODate());
   const [isSaving, setIsSaving] = useState(false);
   const [toast, setToast] = useState<(ToastMessage & { id: number }) | null>(null);
 
-  const handleCashChange = useCallback((values: CashEntry) => {
-    setCashEntry(values);
+  const handleCashFieldChange = useCallback((field: keyof CashEntry, value: number) => {
+    setCashEntry((prev) => ({ ...prev, [field]: value }));
   }, []);
 
   const handleDismissToast = useCallback(() => setToast(null), []);
@@ -40,9 +39,10 @@ export const FechamentoCaixaForm = ({ initialEntrada, initialSaida }: Fechamento
     const total = cashEntry.dinheiroGaveta + cashEntry.cartao + cashEntry.pix;
     setIsSaving(true);
     try {
-      const result = await saveEntrada({ total, conta: entradaConta });
+      const result = await saveEntrada({ total, conta: entradaConta, dataReferencia });
       if (result.ok) {
         setCashEntry({ dinheiroGaveta: 0, cartao: 0, pix: 0 });
+        setDataReferencia(todayISODate());
         setToast({ id: Date.now(), variant: "success", message: "Entrada Salva!" });
         router.refresh();
       } else {
@@ -55,7 +55,7 @@ export const FechamentoCaixaForm = ({ initialEntrada, initialSaida }: Fechamento
     } finally {
       setIsSaving(false);
     }
-  }, [cashEntry, entradaConta, router]);
+  }, [cashEntry, entradaConta, dataReferencia, router]);
 
   const handleSaveSaida = useCallback(async () => {
     setIsSaving(true);
@@ -64,10 +64,12 @@ export const FechamentoCaixaForm = ({ initialEntrada, initialSaida }: Fechamento
         valor: expenseValue,
         descricao: expenseDescription,
         conta: saidaConta,
+        dataReferencia,
       });
       if (result.ok) {
         setExpenseValue(0);
         setExpenseDescription("");
+        setDataReferencia(todayISODate());
         setToast({ id: Date.now(), variant: "success", message: "Saída Salva!" });
         router.refresh();
       } else {
@@ -80,7 +82,7 @@ export const FechamentoCaixaForm = ({ initialEntrada, initialSaida }: Fechamento
     } finally {
       setIsSaving(false);
     }
-  }, [expenseValue, expenseDescription, saidaConta, router]);
+  }, [expenseValue, expenseDescription, saidaConta, dataReferencia, router]);
 
   const summary: DailySummary = useMemo(() => {
     const totalEntradas =
@@ -98,13 +100,10 @@ export const FechamentoCaixaForm = ({ initialEntrada, initialSaida }: Fechamento
   return (
     <>
       {toast && <Toast key={toast.id} toast={toast} onDismiss={handleDismissToast} />}
-
-      <GreetingHeader onOpenRetroactive={() => setRetroactiveOpen(true)} />
-
       <div className="space-y-6 px-5 pt-5">
         <CashEntryCard
           cashValues={cashEntry}
-          onCashChange={handleCashChange}
+          onCashFieldChange={handleCashFieldChange}
           expenseValue={expenseValue}
           expenseDescription={expenseDescription}
           onExpenseValueChange={setExpenseValue}
@@ -116,12 +115,12 @@ export const FechamentoCaixaForm = ({ initialEntrada, initialSaida }: Fechamento
           onSaveEntrada={handleSaveEntrada}
           onSaveSaida={handleSaveSaida}
           isSaving={isSaving}
+          selectedDate={dataReferencia}
+          onSelectedDateChange={setDataReferencia}
         />
 
         <DailySummaryCard summary={summary} />
       </div>
-
-      <RetroactiveEntryCard isOpen={retroactiveOpen} onClose={() => setRetroactiveOpen(false)} />
     </>
   );
 };
