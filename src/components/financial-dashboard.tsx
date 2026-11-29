@@ -10,7 +10,8 @@ interface FinancialDashboardProps {
 }
 
 export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
-  const { posicao, contas, compromissos, pagoMes } = painel;
+  const { posicao, contas, compromissos, pagoMes, pagamentos } = painel;
+
 
   const contaTon = painel.contas.filter((item) => {
     if (item.tipo === "BANCO") {
@@ -171,7 +172,7 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
       </section> */}
 
       {/* Contas fixas do mês */}
-      <MonthlyBillsCard contasFixas={contasFixas} />
+      <MonthlyBillsCard contasFixas={contasFixas} pagamentos={pagamentos} />
     </div>
   );
 };

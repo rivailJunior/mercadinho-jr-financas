@@ -1,13 +1,18 @@
 import type { Compromisso } from "@/lib/finance";
+import type { Pagamento } from "@/lib/finance/data";
 import { formatCents } from "@/lib/money";
 import { CalendarClock } from "lucide-react";
 
 interface MonthlyBillsCardProps {
   contasFixas: Compromisso[];
+  pagamentos: Pagamento[];
 }
 
-export const MonthlyBillsCard = ({ contasFixas }: MonthlyBillsCardProps) => {
+export const MonthlyBillsCard = ({ contasFixas, pagamentos }: MonthlyBillsCardProps) => {
   const totalAPagar = contasFixas.reduce((acc, c) => acc + (c.valorEfetivo ?? c.valorPrevisto), 0);
+  const contasPagas = new Set(
+    pagamentos.map((p) => p.compromissoNome).filter((nome): nome is string => nome != null),
+  );
 
   return (
     <section
@@ -33,13 +38,22 @@ export const MonthlyBillsCard = ({ contasFixas }: MonthlyBillsCardProps) => {
         {contasFixas.map((c) => {
           const total = c.valorEfetivo ?? c.valorPrevisto;
           const falta = Math.max(0, total - c.valorPago);
+          const pago = contasPagas.has(c.nome);
           return (
             <li key={c.id} className="text-xs">
               <div className="flex items-center justify-between py-0.5">
-                <span className="font-medium text-slate-600">{c.nome}</span>
-                <span className="tabular-nums font-bold text-slate-800">{formatCents(falta)}</span>
+                <span className={`font-medium ${pago ? "text-emerald-600" : "text-slate-600"}`}>
+                  {c.nome}
+                </span>
+                <span
+                  className={`tabular-nums font-bold ${pago ? "text-emerald-600" : "text-slate-800"}`}
+                >
+                  {formatCents(falta)}
+                </span>
               </div>
-              <div className="flex items-center justify-between font-normal text-slate-400">
+              <div
+                className={`flex items-center justify-between font-normal ${pago ? "text-emerald-400" : "text-slate-400"}`}
+              >
                 {c.vencimento ? (
                   <span>
                     vence {c.vencimento.slice(8, 10)}/{c.vencimento.slice(5, 7)}
