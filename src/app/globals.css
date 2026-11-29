@@ -102,7 +102,7 @@
 
 body {
   color: #1e293b;
-  background: #5c68f6;
+  background: transparent;
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

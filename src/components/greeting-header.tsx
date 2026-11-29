@@ -39,13 +39,14 @@ const getFormattedDate = (): { weekday: string; dayMonth: string } => {
 
 interface GreetingHeaderProps {
   onOpenRetroactive?: () => void;
+  children?: React.ReactNode;
 }
 
-export const GreetingHeader = ({ onOpenRetroactive }: GreetingHeaderProps) => {
+export const GreetingHeader = ({ onOpenRetroactive, children }: GreetingHeaderProps) => {
   const { weekday } = getFormattedDate();
 
   return (
-    <header className="rounded-b-[2.5rem] bg-white px-6 pb-5 pt-8 shadow-sm relative z-10">
+    <header className="rounded-b-[1.5rem] bg-white p-6 pb-0 pt-2 shadow-sm z-10 relative top-0 left-0 right-0">
       <div className="flex items-center justify-between text-xl font-bold">
         Mercadinho Jr
         <LogoutButton />
@@ -55,9 +56,9 @@ export const GreetingHeader = ({ onOpenRetroactive }: GreetingHeaderProps) => {
       </span>
 
       <div className="mt-3 text-left">
-        <p className="mt-1 text-xs text-slate-500">
+        {/* <p className="m-1 text-xs text-slate-500">
           Bora fechar o caixa de hoje de forma rápida e tranquila?
-        </p>
+        </p> */}
 
         {onOpenRetroactive && (
           <div className="mt-3 border-t border-slate-100 pt-2">
@@ -75,6 +76,7 @@ export const GreetingHeader = ({ onOpenRetroactive }: GreetingHeaderProps) => {
           </div>
         )}
       </div>
+      {children}
     </header>
   );
 };

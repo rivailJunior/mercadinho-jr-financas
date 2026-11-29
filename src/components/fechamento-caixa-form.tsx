@@ -3,7 +3,6 @@
 import { saveEntrada, saveSaida } from "@/app/actions/lancamentos";
 import { CashEntryCard } from "@/components/cash-entry-card";
 import { DailySummaryCard } from "@/components/daily-summary-card";
-import { GreetingHeader } from "@/components/greeting-header";
 import { Toast, type ToastMessage } from "@/components/toast";
 import { todayISODate } from "@/lib/dates";
 import type { CashEntry, DailySummary } from "@/types/cashClosing";
@@ -101,9 +100,6 @@ export const FechamentoCaixaForm = ({ initialEntrada, initialSaida }: Fechamento
   return (
     <>
       {toast && <Toast key={toast.id} toast={toast} onDismiss={handleDismissToast} />}
-
-      <GreetingHeader />
-
       <div className="space-y-6 px-5 pt-5">
         <CashEntryCard
           cashValues={cashEntry}

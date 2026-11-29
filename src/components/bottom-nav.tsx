@@ -15,7 +15,7 @@ const NAV_ITEMS: { id: NavItem; label: string; icon: typeof Home; href?: string 
 
 const itemClass = (isActive: boolean) =>
   cn(
-    "flex flex-1 flex-col items-center gap-1 py-1",
+    "flex flex-col items-center",
     isActive ? "text-indigo-600" : "text-slate-400 hover:text-slate-600",
   );
 
@@ -27,15 +27,15 @@ const NavItemContent = ({
   return (
     <div
       className={cn(
-        "flex flex-1 flex-col items-center gap-1 py-1",
-        isActive ? "rounded-md bg-brand-blue/50" : "text-white/50",
+        "flex flex-1 flex-col items-center pb-2",
+        isActive ? "border-brand-blue" : "text-white/50",
       )}
     >
-      <Icon className={`h-6 w-6 stroke-2 ${isActive ? "text-white" : ""}`} />
+      <Icon className={`h-6 w-6 stroke-2 ${isActive ? "text-brand-blue" : "text-brand-blue"}`} />
       <span
         className={cn(
           "text-[10px] tracking-regular",
-          isActive ? "font-bold text-white px-2" : "font-bold",
+          isActive ? "font-bold text-brand-blue" : "font-bold text-brand-blue",
         )}
       >
         {item.label}
@@ -52,7 +52,7 @@ export const BottomNav = () => {
     )?.id ?? "caixa";
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-20 mx-auto flex w-full max-w-md items-center justify-around border-t border-white px-3 bg-brand-blue"
+      className="flex w-full justify-between flex flex-row"
       aria-label="Navegação principal"
     >
       {NAV_ITEMS.map((item) => {
@@ -63,7 +63,7 @@ export const BottomNav = () => {
             key={item.id}
             href={item.href}
             aria-current={isActive ? "page" : undefined}
-            className={itemClass(isActive)}
+          // className={itemClass(isActive)}
           >
             <NavItemContent item={item} isActive={isActive} />
           </Link>
