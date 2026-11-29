@@ -10,7 +10,7 @@ interface FinancialDashboardProps {
 }
 
 export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
-  const { posicao, contas, reservas, compromissos, adiantadoFixas, pagoMes } = painel;
+  const { posicao, contas, compromissos, pagoMes } = painel;
 
   const contaTon = painel.contas.filter((item) => {
     if (item.tipo === "BANCO") {
@@ -20,7 +20,7 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
 
   // Reserves with nothing saved and no linked obligation have nothing to
   // show — hide them so the "Adiantado" line can take their place.
-  const reservasVisiveis = reservas.filter((r) => r.valorAtual > 0 || r.metaEfetiva != null);
+  // const reservasVisiveis = reservas.filter((r) => r.valorAtual > 0 || r.metaEfetiva != null);
 
   const contasFixas = [...compromissos].sort((a, b) => a.vencimento.localeCompare(b.vencimento));
 
