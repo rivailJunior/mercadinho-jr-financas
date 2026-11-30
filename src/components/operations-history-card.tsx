@@ -126,8 +126,15 @@ export const OperationsHistoryCard = ({
         </span>
       </button>
 
-      {open && (
-        <>
+      <div
+        aria-hidden={!open}
+        inert={!open}
+        className={cn(
+          "grid transition-[grid-template-rows,opacity] duration-[500ms] ease-out",
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">
           <div
             role="tablist"
             aria-label="Tipo de operação"
@@ -254,8 +261,8 @@ export const OperationsHistoryCard = ({
                 ))}
               </ul>
             ))}
-        </>
-      )}
+        </div>
+      </div>
 
       {mounted && shown && (
         <dialog

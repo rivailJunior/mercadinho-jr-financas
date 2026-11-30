@@ -19,6 +19,9 @@
   --shadow-card-purple: 0 12px 24px -6px rgba(94, 96, 206, 0.35);
   --shadow-button-tap: 0 4px 14px 0 rgba(46, 196, 182, 0.39);
 
+  /* Easing */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
   /* Toast animations */
   --animate-toast-in: toast-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   --animate-toast-out: toast-out 0.3s ease-in forwards;
@@ -147,5 +150,9 @@ input[type="number"]::-webkit-outer-spin-button {
     from {
       opacity: 0;
     }
+  }
+
+  .grid[class*="grid-rows-"] {
+    transition-duration: 0.01ms;
   }
 }
