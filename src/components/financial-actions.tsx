@@ -164,8 +164,15 @@ export const FinancialActions = ({ contas, reservas, compromissos }: FinancialAc
         </span>
       </button>
 
-      {open && (
-        <>
+      <div
+        aria-hidden={!open}
+        inert={!open}
+        className={cn(
+          "grid transition-[grid-template-rows,opacity] duration-[500ms] ease-out",
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">
           <div className="mb-4 grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-100 p-1">
             {ACOES.map(({ id, label, icon: Icon }) => (
               <button
@@ -285,8 +292,8 @@ export const FinancialActions = ({ contas, reservas, compromissos }: FinancialAc
               {isSaving ? "Salvando..." : "Confirmar"}
             </button>
           </div>
-        </>
-      )}
+        </div>
+      </div>
     </section>
   );
 };
