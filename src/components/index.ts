@@ -1,4 +1,5 @@
 export { Heading } from "./heading";
+export { AppChrome } from "./app-chrome";
 export { GreetingHeader } from "./greeting-header";
 export { CurrencyInput } from "./currency-input";
 export { CashEntryCard } from "./cash-entry-card";
