@@ -651,6 +651,10 @@ export type Database = {
         Args: { p_base: string; p_dia: number };
         Returns: string;
       };
+      renovar_compromissos_mensais: {
+        Args: { p_estabelecimento_id: string };
+        Returns: undefined;
+      };
       retirar_reserva: {
         Args: {
           p_data_referencia?: string;

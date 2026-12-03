@@ -135,7 +135,6 @@ export const FinancialActions = ({ contas, reservas, compromissos }: FinancialAc
             compromissoId: selecionada.id,
             contaId: pagarContaId,
             valorCentavos: centavos,
-            descricao,
           }),
         "Pagamento registrado!",
       );
@@ -269,18 +268,20 @@ export const FinancialActions = ({ contas, reservas, compromissos }: FinancialAc
 
             <CurrencyInput id="valor-acao" label="Valor" value={valor} onChange={setValor} />
 
-            <div className="space-y-1.5">
-              <span className="block text-xs font-bold uppercase tracking-wide text-slate-600">
-                Descrição (opcional)
-              </span>
-              <input
-                type="text"
-                value={descricao}
-                onChange={(e) => setDescricao(e.target.value)}
-                placeholder="Ex: venda do dia, depósito, pagamento"
-                className="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition-all focus:border-indigo-500 focus:bg-white"
-              />
-            </div>
+            {acao !== "pagar" && (
+              <div className="space-y-1.5">
+                <span className="block text-xs font-bold uppercase tracking-wide text-slate-600">
+                  Descrição (opcional)
+                </span>
+                <input
+                  type="text"
+                  value={descricao}
+                  onChange={(e) => setDescricao(e.target.value)}
+                  placeholder="Ex: venda do dia, depósito, pagamento"
+                  className="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition-all focus:border-indigo-500 focus:bg-white"
+                />
+              </div>
+            )}
 
             <button
               type="button"

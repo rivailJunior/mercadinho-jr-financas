@@ -82,6 +82,12 @@ export const getPainelFinanceiro = async (): Promise<PainelFinanceiro | null> =>
   const estabelecimentoId = await getEstabelecimentoId();
   if (!estabelecimentoId) return null;
 
+  // Monthly bills whose cycle ended stay PAGO until the month changes; renew
+  // them here so every read sees the fresh open cycle.
+  await supabase.rpc("renovar_compromissos_mensais", {
+    p_estabelecimento_id: estabelecimentoId,
+  });
+
   const hoje = todayISODate();
   const { start: inicioMes, end: fimMes } = monthBounds(hoje.slice(0, 7));
 
@@ -332,6 +338,42 @@ export const getPainelFinanceiro = async (): Promise<PainelFinanceiro | null> =>
     adiantadoFixas,
     pagoMes,
   };
+};
+
+/**
+ * Bills paid within a given month (YYYY-MM): every SAIDA movement linked to a
+ * compromisso — the same source pagoMes uses — for the Contas Mensal card's
+ * past-month view.
+ */
+export const getPagamentosContasPorMes = async (mes: string): Promise<Pagamento[]> => {
+  const supabase = await createSupabaseClient();
+  const estabelecimentoId = await getEstabelecimentoId();
+  if (!estabelecimentoId) return [];
+
+  const { start, end } = monthBounds(mes);
+  const { data: rows } = await supabase
+    .from("movimentacoes_financeiras")
+    .select(
+      "id, natureza, valor_centavos, data_referencia, descricao, transferencia_id, contas_financeiras!movimentacoes_financeiras_conta_id_fkey(nome), compromissos_financeiros!movimentacoes_financeiras_compromisso_id_fkey(nome)",
+    )
+    .eq("estabelecimento_id", estabelecimentoId)
+    .eq("tipo", "SAIDA")
+    .not("compromisso_id", "is", null)
+    .is("deleted_at", null)
+    .gte("data_referencia", start)
+    .lte("data_referencia", end)
+    .order("data_referencia", { ascending: true });
+
+  return (rows ?? []).map((p) => ({
+    id: p.id,
+    natureza: p.natureza,
+    valor: p.valor_centavos,
+    dataReferencia: p.data_referencia,
+    descricao: p.descricao,
+    contaNome: (p.contas_financeiras as { nome?: string } | null)?.nome ?? "Conta",
+    compromissoNome: (p.compromissos_financeiros as { nome?: string } | null)?.nome ?? null,
+    transferenciaId: p.transferencia_id,
+  }));
 };
 
 // --- Provisão diária ("quanto guardar hoje pras contas fixas") ----------------

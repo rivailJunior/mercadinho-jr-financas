@@ -1,8 +1,13 @@
 "use server";
 
-import { todayISODate } from "@/lib/dates";
+import { isValidMonthKey, todayISODate } from "@/lib/dates";
 import type { ContaTipo } from "@/lib/finance";
-import { getEstabelecimentoId, getProvisaoDiaria } from "@/lib/finance/data";
+import {
+  type Pagamento,
+  getEstabelecimentoId,
+  getPagamentosContasPorMes,
+  getProvisaoDiaria,
+} from "@/lib/finance/data";
 import { assertCents } from "@/lib/money";
 import { createSupabaseClient } from "@/lib/supabase/client";
 import { z } from "zod";
@@ -244,6 +249,15 @@ export async function desfazerPagamento(input: {
 
 // --- Compromissos (contas fixas) ----------------------------------------------
 
+/**
+ * Read action: bills paid within a month (YYYY-MM) for the Contas Mensal
+ * card's past-month view.
+ */
+export async function listarPagamentosContasMes(mes: string): Promise<Pagamento[]> {
+  if (!isValidMonthKey(mes)) return [];
+  return getPagamentosContasPorMes(mes);
+}
+
 export async function pagarCompromisso(input: {
   compromissoId: string;
   contaId: string;
@@ -294,9 +308,22 @@ export async function confirmarValorPagoCompromisso(input: {
   const estabelecimentoId = await getEstabelecimentoId();
   if (!estabelecimentoId) return { ok: false, error: "Estabelecimento não encontrado." };
 
+  // If the confirmed total is already covered by what was paid, the bill is
+  // settled — mark it PAGO so the stored status matches the derived one.
+  const { data: comp } = await supabase
+    .from("compromissos_financeiros")
+    .select("valor_pago_centavos")
+    .eq("id", parsed.data.compromissoId)
+    .eq("estabelecimento_id", estabelecimentoId)
+    .single();
+  const quitado = (comp?.valor_pago_centavos ?? 0) >= parsed.data.valorCentavos;
+
   const { error } = await supabase
     .from("compromissos_financeiros")
-    .update({ valor_efetivo_centavos: assertCents(parsed.data.valorCentavos) })
+    .update({
+      valor_efetivo_centavos: assertCents(parsed.data.valorCentavos),
+      ...(quitado ? { status: "PAGO" as const } : {}),
+    })
     .eq("id", parsed.data.compromissoId)
     .eq("estabelecimento_id", estabelecimentoId);
   return err(error);
