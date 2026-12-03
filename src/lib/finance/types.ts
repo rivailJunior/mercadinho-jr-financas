@@ -63,6 +63,8 @@ export interface Compromisso {
   pagoNoMes?: Cents;
   /** Due date as an ISO YYYY-MM-DD string. */
   vencimento: string;
+  /** Internal settlement: paying this bill moves money into this account. */
+  destinoContaId?: string;
   prioridade: number;
   status: CompromissoStatus;
 }

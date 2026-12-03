@@ -112,7 +112,7 @@ export const getPainelFinanceiro = async (): Promise<PainelFinanceiro | null> =>
     supabase
       .from("compromissos_financeiros")
       .select(
-        "id, nome, valor_previsto_centavos, valor_efetivo_centavos, valor_pago_centavos, prioridade, vencimento, status, reserva_id",
+        "id, nome, valor_previsto_centavos, valor_efetivo_centavos, valor_pago_centavos, prioridade, vencimento, status, reserva_id, destino_conta_id",
       )
       .eq("estabelecimento_id", estabelecimentoId)
       .is("deleted_at", null),
@@ -287,6 +287,7 @@ export const getPainelFinanceiro = async (): Promise<PainelFinanceiro | null> =>
       // Monthly bills without a concrete due date are paid at month-end —
       // a null vencimento must never read as an already-past date.
       vencimento: c.vencimento ?? fimMes,
+      destinoContaId: c.destino_conta_id ?? undefined,
       prioridade: c.prioridade,
       status: c.status,
     };

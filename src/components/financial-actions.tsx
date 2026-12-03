@@ -25,6 +25,8 @@ interface Obrigacao {
   id: string;
   label: string;
   pendente: number;
+  /** Internal settlement: payment moves money into this account. */
+  destinoContaId?: string;
 }
 
 interface FinancialActionsProps {
@@ -71,10 +73,20 @@ export const FinancialActions = ({ contas, reservas, compromissos }: FinancialAc
         id: c.id,
         label: `${c.nome} · falta ${formatCents(pendente)}`,
         pendente,
+        destinoContaId: c.destinoContaId,
       });
     }
     return list;
   }, [compromissos]);
+
+  const selecionadaObrigacao = obrigacoes.find((o) => o.key === obrigacaoKey);
+  // Internal settlements move money into the bill's destination account —
+  // that account can't also be the source.
+  const contasOrigem = contas.filter((c) => c.id !== selecionadaObrigacao?.destinoContaId);
+  const contaDestino = contas.find((c) => c.id === selecionadaObrigacao?.destinoContaId);
+  const pagarContaIdEfetivo = contasOrigem.some((c) => c.id === pagarContaId)
+    ? pagarContaId
+    : (contasOrigem[0]?.id ?? "");
 
   const centavos = reaisToCents(valor);
 
@@ -122,8 +134,7 @@ export const FinancialActions = ({ contas, reservas, compromissos }: FinancialAc
         "Guardado na reserva!",
       );
     } else {
-      const selecionada = obrigacoes.find((o) => o.key === obrigacaoKey);
-      if (!selecionada || !pagarContaId)
+      if (!selecionadaObrigacao || !pagarContaIdEfetivo)
         return setToast({
           id: Date.now(),
           variant: "error",
@@ -132,8 +143,8 @@ export const FinancialActions = ({ contas, reservas, compromissos }: FinancialAc
       run(
         () =>
           pagarCompromisso({
-            compromissoId: selecionada.id,
-            contaId: pagarContaId,
+            compromissoId: selecionadaObrigacao.id,
+            contaId: pagarContaIdEfetivo,
             valorCentavos: centavos,
           }),
         "Pagamento registrado!",
@@ -250,18 +261,19 @@ export const FinancialActions = ({ contas, reservas, compromissos }: FinancialAc
                 </Field>
                 <Field label="Pagar a partir de">
                   <SelectField
-                    value={pagarContaId}
+                    value={pagarContaIdEfetivo}
                     onChange={setPagarContaId}
                     ariaLabel="Conta de origem do pagamento"
-                    options={contas.map((c) => ({
+                    options={contasOrigem.map((c) => ({
                       value: c.id,
                       label: `${c.nome} · ${formatCents(c.saldoAtual)}`,
                     }))}
                   />
                 </Field>
                 <p className="text-[11px] text-slate-400">
-                  O pagamento baixa a obrigação e consome o que estiver guardado na reserva — não
-                  conta de novo como despesa.
+                  {contaDestino
+                    ? `Pagamento interno: o dinheiro vai para "${contaDestino.nome}".`
+                    : "O pagamento baixa a obrigação e consome o que estiver guardado na reserva — não conta de novo como despesa."}
                 </p>
               </>
             )}
