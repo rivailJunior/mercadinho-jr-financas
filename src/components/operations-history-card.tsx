@@ -16,8 +16,8 @@ import { useRef, useState } from "react";
 type Aba = "reservas" | "transferencias" | "pagamentos";
 
 const ABAS: { id: Aba; label: string; icon: typeof PiggyBank }[] = [
-  { id: "reservas", label: "Reservas", icon: PiggyBank },
-  { id: "transferencias", label: "Transferir", icon: ArrowLeftRight },
+  // { id: "reservas", label: "Reservas", icon: PiggyBank },
+  { id: "transferencias", label: "Transferencias", icon: ArrowLeftRight },
   { id: "pagamentos", label: "Pagamentos", icon: ReceiptText },
 ];
 
@@ -138,7 +138,7 @@ export const OperationsHistoryCard = ({
           <div
             role="tablist"
             aria-label="Tipo de operação"
-            className="mb-3 grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-100 p-1"
+            className="mb-3 grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-100 p-1"
           >
             {ABAS.map(({ id, label, icon: Icon }) => (
               <button
@@ -162,7 +162,7 @@ export const OperationsHistoryCard = ({
 
           {error && <p className="mb-2 text-xs font-semibold text-rose-600">{error}</p>}
 
-          {aba === "reservas" &&
+          {/* {aba === "reservas" &&
             (movimentos.length === 0 ? (
               <EmptyTab>Nenhum valor guardado ou retirado ainda.</EmptyTab>
             ) : (
@@ -202,7 +202,7 @@ export const OperationsHistoryCard = ({
                   );
                 })}
               </ul>
-            ))}
+            ))} */}
 
           {aba === "transferencias" &&
             (transferenciasVisiveis.length === 0 ? (

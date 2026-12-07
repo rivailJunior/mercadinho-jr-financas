@@ -15,7 +15,7 @@ type Acao = "transferencia" | "reserva" | "pagar";
 
 const ACOES: { id: Acao; label: string; icon: typeof ArrowLeftRight }[] = [
   { id: "transferencia", label: "Transferir", icon: ArrowLeftRight },
-  { id: "reserva", label: "Reserva", icon: PiggyBank },
+  // { id: "reserva", label: "Reserva", icon: PiggyBank },
   { id: "pagar", label: "Pagar conta", icon: ReceiptText },
 ];
 
@@ -183,7 +183,7 @@ export const FinancialActions = ({ contas, reservas, compromissos }: FinancialAc
         )}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="mb-4 grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-100 p-1">
+          <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-100 p-1">
             {ACOES.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
@@ -234,7 +234,7 @@ export const FinancialActions = ({ contas, reservas, compromissos }: FinancialAc
               </>
             )}
 
-            {acao === "reserva" && (
+            {/* {acao === "reserva" && (
               <Field label="Reserva">
                 <SelectField
                   value={reservaId}
@@ -246,7 +246,7 @@ export const FinancialActions = ({ contas, reservas, compromissos }: FinancialAc
                   }))}
                 />
               </Field>
-            )}
+            )} */}
 
             {acao === "pagar" && (
               <>

@@ -50,7 +50,7 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
           <SummaryCardItem
             label="Saldo Total"
             value={posicao.saldoConsolidado / 100}
-            subtitle="Saldo dia + Reservado"
+            subtitle="Saldo dia + Conta Ton"
             bgColor="bg-brand-blue"
             labelColor="text-blue-100"
             subtitleColor="text-blue-200"
@@ -60,7 +60,7 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
           <SummaryCardItem
             label="Total Reservado"
             value={contaTonValue / 100}
-            subtitle="Envelopes"
+            subtitle="Conta Ton"
             bgColor="bg-brand-blue"
             labelColor="text-indigo-100"
             subtitleColor="text-indigo-200"
