@@ -7,7 +7,7 @@ import { Toast, type ToastMessage } from "@/components/toast";
 import type { Compromisso, Conta, Reserva } from "@/lib/finance";
 import { formatCents, reaisToCents } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { ArrowLeftRight, CheckCircle, ChevronDown, PiggyBank, ReceiptText } from "lucide-react";
+import { ArrowLeftRight, CheckCircle, ChevronDown, ReceiptText } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 
@@ -59,7 +59,7 @@ export const FinancialActions = ({ contas, reservas, compromissos }: FinancialAc
     contas.find((c) => c.tipo === "BANCO")?.id ?? contas[0]?.id ?? "",
   );
   const [destinoId, setDestinoId] = useState(contas[1]?.id ?? "");
-  const [reservaId, setReservaId] = useState(reservas[0]?.id ?? "");
+  const [reservaId] = useState(reservas[0]?.id ?? "");
   const [obrigacaoKey, setObrigacaoKey] = useState("");
 
   const obrigacoes = useMemo<Obrigacao[]>(() => {

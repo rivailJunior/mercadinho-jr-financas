@@ -9,7 +9,14 @@ import type { MovimentoReserva, Pagamento, Transferencia } from "@/lib/finance/d
 import { formatCents } from "@/lib/money";
 import { useDelayedUnmount } from "@/lib/use-delayed-unmount";
 import { cn } from "@/lib/utils";
-import { ArrowLeftRight, Check, ChevronDown, PiggyBank, ReceiptText, Trash2 } from "lucide-react";
+import {
+  ArrowLeftRight,
+  Check,
+  ChevronDown,
+  type PiggyBank,
+  ReceiptText,
+  Trash2,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
