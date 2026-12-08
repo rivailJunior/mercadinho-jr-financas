@@ -181,6 +181,7 @@ export const MovementChart = ({
             stroke="#e2e8f0"
             strokeDasharray="3 3"
             strokeWidth="1.5"
+            className="motion-safe:transition-[x1,x2] motion-safe:duration-180 motion-safe:ease-out"
           />
 
           {/* Entrada (blue) */}
@@ -215,9 +216,14 @@ export const MovementChart = ({
             cx={selEntrada.x}
             cy={selEntrada.y}
             r="6"
-            className="fill-white stroke-indigo-600 stroke-3"
+            className="fill-white stroke-indigo-600 stroke-3 motion-safe:transition-[cx,cy] motion-safe:duration-180 motion-safe:ease-out"
           />
-          <circle cx={selEntrada.x} cy={selEntrada.y} r="2.5" className="fill-indigo-600" />
+          <circle
+            cx={selEntrada.x}
+            cy={selEntrada.y}
+            r="2.5"
+            className="fill-indigo-600 motion-safe:transition-[cx,cy] motion-safe:duration-180 motion-safe:ease-out"
+          />
           {/* <g transform={`translate(${clampPillX(selEntrada.x, PILL_WIDTH, SVG_WIDTH)}, ${selEntrada.y - 22})`}>
             <rect width={PILL_WIDTH} height={PILL_HEIGHT} rx="8" fill="#1e293b" />
             <text
@@ -237,9 +243,14 @@ export const MovementChart = ({
             cx={selSaida.x}
             cy={selSaida.y}
             r="5"
-            className="fill-white stroke-rose-500 stroke-2"
+            className="fill-white stroke-rose-500 stroke-2 motion-safe:transition-[cx,cy] motion-safe:duration-180 motion-safe:ease-out"
           />
-          <circle cx={selSaida.x} cy={selSaida.y} r="2" className="fill-rose-500" />
+          <circle
+            cx={selSaida.x}
+            cy={selSaida.y}
+            r="2"
+            className="fill-rose-500 motion-safe:transition-[cx,cy] motion-safe:duration-180 motion-safe:ease-out"
+          />
           {/* <g transform={`translate(${clampPillX(selSaida.x, PILL_WIDTH, SVG_WIDTH)}, ${saidaPillY})`}>
             <rect width={PILL_WIDTH} height={PILL_HEIGHT} rx="8" fill="#be123c" />
             <text
