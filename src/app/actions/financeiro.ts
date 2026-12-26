@@ -3,8 +3,10 @@
 import { isValidMonthKey, todayISODate } from "@/lib/dates";
 import type { ContaTipo } from "@/lib/finance";
 import {
+  type OperacoesMes,
   type Pagamento,
   getEstabelecimentoId,
+  getOperacoesPorMes,
   getPagamentosContasPorMes,
   getProvisaoDiaria,
 } from "@/lib/finance/data";
@@ -256,6 +258,15 @@ export async function desfazerPagamento(input: {
 export async function listarPagamentosContasMes(mes: string): Promise<Pagamento[]> {
   if (!isValidMonthKey(mes)) return [];
   return getPagamentosContasPorMes(mes);
+}
+
+/**
+ * Read action: reserve movements, transfers and payments within a month
+ * (YYYY-MM) for the Histórico de Operações card's past-month view.
+ */
+export async function listarOperacoesMes(mes: string): Promise<OperacoesMes> {
+  if (!isValidMonthKey(mes)) return { movimentos: [], transferencias: [], pagamentos: [] };
+  return getOperacoesPorMes(mes);
 }
 
 export async function pagarCompromisso(input: {
