@@ -2,8 +2,9 @@
 
 import { listarPagamentosContasMes } from "@/app/actions/financeiro";
 import { ConfirmPaidAmountButton } from "@/components/confirm-paid-amount-button";
+import { PayAgainButton } from "@/components/pay-again-button";
 import { currentMonthKey, formatMonthLabel, shiftMonth } from "@/lib/dates";
-import type { Compromisso } from "@/lib/finance";
+import type { Compromisso, Conta } from "@/lib/finance";
 import type { Pagamento } from "@/lib/finance/data";
 import { formatCents } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -12,6 +13,7 @@ import { useEffect, useMemo, useState } from "react";
 
 interface MonthlyBillsCardProps {
   contasFixas: Compromisso[];
+  contas: Conta[];
 }
 
 const navButtonClass =
@@ -19,7 +21,7 @@ const navButtonClass =
 
 const formatData = (iso: string) => iso.split("-").reverse().join("/");
 
-export const MonthlyBillsCard = ({ contasFixas }: MonthlyBillsCardProps) => {
+export const MonthlyBillsCard = ({ contasFixas, contas }: MonthlyBillsCardProps) => {
   const mesAtual = currentMonthKey();
   const [mes, setMes] = useState(mesAtual);
   const [historico, setHistorico] = useState<Pagamento[]>([]);
@@ -45,6 +47,11 @@ export const MonthlyBillsCard = ({ contasFixas }: MonthlyBillsCardProps) => {
 
   const faltaDe = (c: Compromisso) =>
     Math.max(0, (c.valorEfetivo ?? c.valorPrevisto) - c.valorPago);
+  // Extra payments leave from Conta do Comércio — same default as the "Pagar
+  // conta" flow — excluding the bill's settlement destination account.
+  const contaOrigemDe = (c: Compromisso) =>
+    contas.find((k) => k.tipo === "BANCO" && k.id !== c.destinoContaId) ??
+    contas.find((k) => k.id !== c.destinoContaId);
   const totalAPagar = contasFixas.reduce((acc, c) => acc + faltaDe(c), 0);
 
   // Past months group the month's payment ledger per bill; deleted bills fall
@@ -102,7 +109,7 @@ export const MonthlyBillsCard = ({ contasFixas }: MonthlyBillsCardProps) => {
       </div>
 
       {mesCorrente ? (
-        <>
+        <div id="contas-mensais">
           <ul className="space-y-3 border-t border-slate-100 pt-3">
             {contasFixas.length === 0 && (
               <li className="py-1 text-xs text-slate-500">Nenhuma conta fixa cadastrada.</li>
@@ -138,12 +145,25 @@ export const MonthlyBillsCard = ({ contasFixas }: MonthlyBillsCardProps) => {
                       {formatCents(Math.round(total / 30))}/dia
                     </span>
                   </div>
-                  {c.valorPago > 0 && falta > 0 && (
-                    <ConfirmPaidAmountButton
-                      compromissoId={c.id}
-                      nome={c.nome}
-                      valorPago={c.valorPago}
-                    />
+                  {c.valorPago > 0 && (
+                    <div className="flex gap-2">
+                      <div className="min-w-0 flex-1">
+                        <PayAgainButton
+                          compromissoId={c.id}
+                          nome={c.nome}
+                          contaOrigem={contaOrigemDe(c)}
+                        />
+                      </div>
+                      {falta > 0 && (
+                        <div className="min-w-0 flex-1">
+                          <ConfirmPaidAmountButton
+                            compromissoId={c.id}
+                            nome={c.nome}
+                            valorPago={c.valorPago}
+                          />
+                        </div>
+                      )}
+                    </div>
                   )}
                 </li>
               );
@@ -157,7 +177,7 @@ export const MonthlyBillsCard = ({ contasFixas }: MonthlyBillsCardProps) => {
               </span>
             </div>
           )}
-        </>
+        </div>
       ) : (
         <>
           {carregando ? (

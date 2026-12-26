@@ -164,7 +164,7 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
       </section> */}
 
       {/* Contas fixas do mês */}
-      <MonthlyBillsCard contasFixas={contasFixas} />
+      <MonthlyBillsCard contasFixas={contasFixas} contas={contas} />
     </div>
   );
 };
