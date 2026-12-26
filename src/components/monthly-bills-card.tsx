@@ -19,7 +19,7 @@ interface MonthlyBillsCardProps {
 }
 
 const navButtonClass =
-  "flex h-9 w-9 items-center justify-center rounded-xl bg-white text-slate-600 shadow-sm transition-all active:scale-95 active:bg-slate-200";
+  "flex h-9 w-9 items-center justify-center rounded-xl bg-white text-slate-600 shadow-soft transition-all active:scale-95 active:bg-slate-200";
 
 const formatData = (iso: string) => iso.split("-").reverse().join("/");
 
@@ -76,7 +76,7 @@ export const MonthlyBillsCard = ({ contasFixas, contas, pagoMesAtual }: MonthlyB
   return (
     <section
       aria-labelledby="compromissos-title"
-      className="rounded-3xl border border-slate-100 bg-white p-5 shadow-card-purple"
+      className="rounded-3xl border border-slate-100 bg-white p-5 shadow-soft"
     >
       <div className="mb-3 flex items-center gap-3">
         <CalendarClock className="h-5 w-5" aria-hidden="true" />

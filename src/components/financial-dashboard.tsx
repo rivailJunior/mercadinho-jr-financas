@@ -54,7 +54,7 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
             bgColor="bg-brand-blue"
             labelColor="text-blue-100"
             subtitleColor="text-blue-200"
-            shadowClass="shadow-card-blue"
+            shadowClass="shadow-soft"
             icon={Landmark}
           />
           <SummaryCardItem
@@ -64,7 +64,7 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
             bgColor="bg-brand-blue"
             labelColor="text-indigo-100"
             subtitleColor="text-indigo-200"
-            shadowClass="shadow-card-purple"
+            shadowClass="shadow-soft"
             icon={PiggyBank}
           />
           <div className="col-span-2">
@@ -75,7 +75,7 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
               bgColor={saldoLivreDoDia >= 0 ? "bg-brand-mint" : "bg-brand-coral"}
               labelColor={saldoLivreDoDia >= 0 ? "text-emerald-100" : "text-rose-100"}
               subtitleColor={saldoLivreDoDia >= 0 ? "text-emerald-100" : "text-rose-200"}
-              shadowClass={saldoLivreDoDia >= 0 ? "shadow-card-mint" : "shadow-card-coral"}
+              shadowClass={"shadow-soft"}
               icon={Wallet}
             />
           </div>
@@ -87,7 +87,7 @@ export const FinancialDashboard = ({ painel }: FinancialDashboardProps) => {
               bgColor="bg-brand-blue"
               labelColor="text-indigo-100"
               subtitleColor="text-indigo-200"
-              shadowClass="shadow-card-purple"
+              shadowClass="shadow-soft"
               icon={BadgePercent}
               formatValue={(v) => `${Math.round(v * 100)}%`}
             />
