@@ -12,6 +12,7 @@ import { useState } from "react";
 interface ConfirmPaidAmountButtonProps {
   compromissoId: string;
   nome: string;
+  buttonLabel?: string;
   /** The paid amount (cents) that becomes the bill's real value on confirm. */
   valorPago: number;
 }
@@ -19,6 +20,7 @@ interface ConfirmPaidAmountButtonProps {
 export const ConfirmPaidAmountButton = ({
   compromissoId,
   nome,
+  buttonLabel = "Valor total pago?",
   valorPago,
 }: ConfirmPaidAmountButtonProps) => {
   const router = useRouter();
@@ -52,10 +54,10 @@ export const ConfirmPaidAmountButton = ({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mt-2 inline-flex w-full items-center justify-center gap-1 rounded-full bg-emerald-50 px-2.5 py-2 text-[11px] font-bold text-emerald-700 transition-colors hover:bg-emerald-100"
+        className="mt-2 inline-flex w-full items-center justify-center gap-1 rounded-full bg-brand-mint px-2.5 py-2 text-[11px] font-bold text-white transition-colors hover:bg-emerald-100"
       >
         <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
-        Valor total pago?
+        {buttonLabel}
       </button>
 
       {mounted && (

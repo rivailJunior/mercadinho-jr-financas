@@ -377,6 +377,91 @@ export const getPagamentosContasPorMes = async (mes: string): Promise<Pagamento[
   }));
 };
 
+export interface OperacoesMes {
+  movimentos: MovimentoReserva[];
+  transferencias: Transferencia[];
+  pagamentos: Pagamento[];
+}
+
+/**
+ * Every operation shown in the Histórico de Operações card within a given
+ * month (YYYY-MM): reserve movements, account transfers and payments — the
+ * same selects getPainelFinanceiro runs, bounded by the month's dates.
+ */
+export const getOperacoesPorMes = async (mes: string): Promise<OperacoesMes> => {
+  const supabase = await createSupabaseClient();
+  const estabelecimentoId = await getEstabelecimentoId();
+  const vazio: OperacoesMes = { movimentos: [], transferencias: [], pagamentos: [] };
+  if (!estabelecimentoId) return vazio;
+
+  const { start, end } = monthBounds(mes);
+  const [{ data: movReservaRows }, { data: transferenciasRows }, { data: pagamentosRows }] =
+    await Promise.all([
+      supabase
+        .from("movimentacoes_reservas")
+        .select(
+          "id, tipo, valor_centavos, data_referencia, descricao, reservas_financeiras!movimentacoes_reservas_reserva_id_fkey(nome), compromissos_financeiros!movimentacoes_reservas_compromisso_id_fkey(nome)",
+        )
+        .eq("estabelecimento_id", estabelecimentoId)
+        .gte("data_referencia", start)
+        .lte("data_referencia", end)
+        .order("data_referencia", { ascending: false }),
+      supabase
+        .from("transferencias")
+        .select(
+          "id, valor_centavos, data_referencia, descricao, origem:contas_financeiras!transferencias_conta_origem_id_fkey(nome), destino:contas_financeiras!transferencias_conta_destino_id_fkey(nome)",
+        )
+        .eq("estabelecimento_id", estabelecimentoId)
+        .is("deleted_at", null)
+        .gte("data_referencia", start)
+        .lte("data_referencia", end)
+        .order("data_referencia", { ascending: false }),
+      supabase
+        .from("movimentacoes_financeiras")
+        .select(
+          "id, natureza, valor_centavos, data_referencia, descricao, transferencia_id, contas_financeiras!movimentacoes_financeiras_conta_id_fkey(nome), compromissos_financeiros!movimentacoes_financeiras_compromisso_id_fkey(nome)",
+        )
+        .eq("estabelecimento_id", estabelecimentoId)
+        .is("deleted_at", null)
+        .or(
+          "natureza.in.(LIQUIDACAO_FATURA,LIQUIDACAO_COMPROMISSO),and(natureza.eq.TRANSFERENCIA,compromisso_id.not.is.null,tipo.eq.SAIDA)",
+        )
+        .gte("data_referencia", start)
+        .lte("data_referencia", end)
+        .order("data_referencia", { ascending: false }),
+    ]);
+
+  return {
+    movimentos: (movReservaRows ?? []).map((m) => ({
+      id: m.id,
+      tipo: m.tipo,
+      valor: m.valor_centavos,
+      dataReferencia: m.data_referencia,
+      descricao: m.descricao,
+      reservaNome: (m.reservas_financeiras as { nome?: string } | null)?.nome ?? "Reserva",
+      compromissoNome: (m.compromissos_financeiros as { nome?: string } | null)?.nome ?? null,
+    })),
+    transferencias: (transferenciasRows ?? []).map((t) => ({
+      id: t.id,
+      valor: t.valor_centavos,
+      dataReferencia: t.data_referencia,
+      descricao: t.descricao,
+      origemNome: (t.origem as { nome?: string } | null)?.nome ?? "Conta",
+      destinoNome: (t.destino as { nome?: string } | null)?.nome ?? "Conta",
+    })),
+    pagamentos: (pagamentosRows ?? []).map((p) => ({
+      id: p.id,
+      natureza: p.natureza,
+      valor: p.valor_centavos,
+      dataReferencia: p.data_referencia,
+      descricao: p.descricao,
+      contaNome: (p.contas_financeiras as { nome?: string } | null)?.nome ?? "Conta",
+      compromissoNome: (p.compromissos_financeiros as { nome?: string } | null)?.nome ?? null,
+      transferenciaId: p.transferencia_id,
+    })),
+  };
+};
+
 // --- Provisão diária ("quanto guardar hoje pras contas fixas") ----------------
 
 export interface ProvisaoPainel {

@@ -2,24 +2,28 @@
 
 import { listarPagamentosContasMes } from "@/app/actions/financeiro";
 import { ConfirmPaidAmountButton } from "@/components/confirm-paid-amount-button";
+import { PayAgainButton } from "@/components/pay-again-button";
 import { currentMonthKey, formatMonthLabel, shiftMonth } from "@/lib/dates";
-import type { Compromisso } from "@/lib/finance";
+import type { Compromisso, Conta } from "@/lib/finance";
 import type { Pagamento } from "@/lib/finance/data";
-import { formatCents } from "@/lib/money";
+import { type Cents, formatCents } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { CalendarClock, ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 interface MonthlyBillsCardProps {
   contasFixas: Compromisso[];
+  contas: Conta[];
+  /** Total paid toward commitments during the current month (all cycles). */
+  pagoMesAtual: Cents;
 }
 
 const navButtonClass =
-  "flex h-9 w-9 items-center justify-center rounded-xl bg-white text-slate-600 shadow-sm transition-all active:scale-95 active:bg-slate-200";
+  "flex h-9 w-9 items-center justify-center rounded-xl bg-white text-slate-600 shadow-soft transition-all active:scale-95 active:bg-slate-200";
 
 const formatData = (iso: string) => iso.split("-").reverse().join("/");
 
-export const MonthlyBillsCard = ({ contasFixas }: MonthlyBillsCardProps) => {
+export const MonthlyBillsCard = ({ contasFixas, contas, pagoMesAtual }: MonthlyBillsCardProps) => {
   const mesAtual = currentMonthKey();
   const [mes, setMes] = useState(mesAtual);
   const [historico, setHistorico] = useState<Pagamento[]>([]);
@@ -45,6 +49,11 @@ export const MonthlyBillsCard = ({ contasFixas }: MonthlyBillsCardProps) => {
 
   const faltaDe = (c: Compromisso) =>
     Math.max(0, (c.valorEfetivo ?? c.valorPrevisto) - c.valorPago);
+  // Extra payments leave from Conta do Comércio — same default as the "Pagar
+  // conta" flow — excluding the bill's settlement destination account.
+  const contaOrigemDe = (c: Compromisso) =>
+    contas.find((k) => k.tipo === "BANCO" && k.id !== c.destinoContaId) ??
+    contas.find((k) => k.id !== c.destinoContaId);
   const totalAPagar = contasFixas.reduce((acc, c) => acc + faltaDe(c), 0);
 
   // Past months group the month's payment ledger per bill; deleted bills fall
@@ -60,12 +69,14 @@ export const MonthlyBillsCard = ({ contasFixas }: MonthlyBillsCardProps) => {
     }
     return [...mapa.values()];
   }, [historico]);
-  const totalPagoMes = historico.reduce((acc, p) => acc + p.valor, 0);
+  // Past months sum the fetched ledger; the current month uses the dashboard's
+  // authoritative figure, since historico is never loaded for it.
+  const totalPagoMes = mesCorrente ? pagoMesAtual : historico.reduce((acc, p) => acc + p.valor, 0);
 
   return (
     <section
       aria-labelledby="compromissos-title"
-      className="rounded-3xl border border-slate-100 bg-white p-5 shadow-card-purple"
+      className="rounded-3xl border border-slate-100 bg-white p-5 shadow-soft"
     >
       <div className="mb-3 flex items-center gap-3">
         <CalendarClock className="h-5 w-5" aria-hidden="true" />
@@ -74,7 +85,7 @@ export const MonthlyBillsCard = ({ contasFixas }: MonthlyBillsCardProps) => {
             id="compromissos-title"
             className="text-sm font-extrabold leading-snug text-slate-800"
           >
-            Contas Mensal
+            Pagamentos Mensais
           </h3>
           <p className="text-xs text-slate-500">Cada conta tem seu dia de vencimento.</p>
         </div>
@@ -102,8 +113,8 @@ export const MonthlyBillsCard = ({ contasFixas }: MonthlyBillsCardProps) => {
       </div>
 
       {mesCorrente ? (
-        <>
-          <ul className="space-y-3 border-t border-slate-100 pt-3">
+        <div id="contas-mensais">
+          <ul className="space-y-3 pt-3">
             {contasFixas.length === 0 && (
               <li className="py-1 text-xs text-slate-500">Nenhuma conta fixa cadastrada.</li>
             )}
@@ -112,7 +123,7 @@ export const MonthlyBillsCard = ({ contasFixas }: MonthlyBillsCardProps) => {
               const falta = faltaDe(c);
               const pago = c.status === "PAGO";
               return (
-                <li key={c.id} className="text-xs">
+                <li key={c.id} className="text-xs border-b border-slate-100 pb-2">
                   <div className="flex items-center justify-between py-0.5">
                     <span className={`font-medium ${pago ? "text-emerald-600" : "text-slate-600"}`}>
                       {c.nome}
@@ -138,26 +149,49 @@ export const MonthlyBillsCard = ({ contasFixas }: MonthlyBillsCardProps) => {
                       {formatCents(Math.round(total / 30))}/dia
                     </span>
                   </div>
-                  {c.valorPago > 0 && falta > 0 && (
-                    <ConfirmPaidAmountButton
-                      compromissoId={c.id}
-                      nome={c.nome}
-                      valorPago={c.valorPago}
-                    />
+                  {c.valorPago > 0 && (
+                    <div className="flex gap-2">
+                      <div className="min-w-0 flex-1">
+                        <PayAgainButton
+                          compromissoId={c.id}
+                          nome={c.nome}
+                          buttonLabel="Novo Pagamento"
+                          contaOrigem={contaOrigemDe(c)}
+                        />
+                      </div>
+                      {falta > 0 && (
+                        <div className="min-w-0 flex-1">
+                          <ConfirmPaidAmountButton
+                            compromissoId={c.id}
+                            nome={c.nome}
+                            valorPago={c.valorPago}
+                            buttonLabel="Fechar?"
+                          />
+                        </div>
+                      )}
+                    </div>
                   )}
                 </li>
               );
             })}
           </ul>
           {contasFixas.length > 0 && (
-            <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
-              <span className="font-medium text-slate-500">Total a pagar</span>
-              <span className="tabular-nums font-bold text-slate-800">
-                {formatCents(totalAPagar)}
-              </span>
-            </div>
+            <>
+              <div className="mt-3 flex items-center justify-between pt-3 text-xs">
+                <span className="font-medium text-slate-500">Total pago</span>
+                <span className="tabular-nums font-bold text-slate-800">
+                  {formatCents(totalPagoMes)}
+                </span>
+              </div>
+              <div className="mt-3 flex items-center justify-between text-xs">
+                <span className="font-medium text-slate-500">Total a pagar</span>
+                <span className="tabular-nums font-bold text-slate-800">
+                  {formatCents(totalAPagar)}
+                </span>
+              </div>
+            </>
           )}
-        </>
+        </div>
       ) : (
         <>
           {carregando ? (

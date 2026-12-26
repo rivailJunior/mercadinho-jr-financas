@@ -21,10 +21,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR">
-      <body
-        className={`${plusJakartaSans.variable} font-[family-name:var(--font-plus-jakarta)]  bg-app-bg`}
-      >
+    <html lang="pt-BR" className="bg-[#f8ebe5]/80">
+      <body className={`${plusJakartaSans.variable} font-[family-name:var(--font-plus-jakarta)]`}>
         <AppChrome>
           <GreetingHeader>
             <BottomNav />

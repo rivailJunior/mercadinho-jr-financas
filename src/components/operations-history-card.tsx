@@ -4,8 +4,10 @@ import {
   desfazerAporteReserva,
   desfazerPagamento,
   desfazerTransferencia,
+  listarOperacoesMes,
 } from "@/app/actions/financeiro";
-import type { MovimentoReserva, Pagamento, Transferencia } from "@/lib/finance/data";
+import { currentMonthKey, formatMonthLabel, shiftMonth } from "@/lib/dates";
+import type { MovimentoReserva, OperacoesMes, Pagamento, Transferencia } from "@/lib/finance/data";
 import { formatCents } from "@/lib/money";
 import { useDelayedUnmount } from "@/lib/use-delayed-unmount";
 import { cn } from "@/lib/utils";
@@ -13,12 +15,14 @@ import {
   ArrowLeftRight,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   type PiggyBank,
   ReceiptText,
   Trash2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Aba = "reservas" | "transferencias" | "pagamentos";
 
@@ -33,6 +37,9 @@ interface OperationsHistoryCardProps {
   transferencias: Transferencia[];
   pagamentos: Pagamento[];
 }
+
+const navButtonClass =
+  "flex h-9 w-9 items-center justify-center rounded-xl bg-white text-slate-600 shadow-sm transition-all active:scale-95 active:bg-slate-200";
 
 const formatData = (iso: string) => iso.split("-").reverse().join("/");
 
@@ -71,12 +78,34 @@ export const OperationsHistoryCard = ({
   pagamentos,
 }: OperationsHistoryCardProps) => {
   const router = useRouter();
+  const mesAtual = currentMonthKey();
+  const [mes, setMes] = useState(mesAtual);
+  const [historico, setHistorico] = useState<OperacoesMes | null>(null);
+  const [carregando, setCarregando] = useState(false);
   const [open, setOpen] = useState(false);
   const [aba, setAba] = useState<Aba>("transferencias");
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { mounted, leaving, finishExit } = useDelayedUnmount(deleteTarget != null);
+
+  const mesCorrente = mes === mesAtual;
+
+  useEffect(() => {
+    if (mesCorrente) return;
+    let ativo = true;
+    setCarregando(true);
+    listarOperacoesMes(mes)
+      .then((rows) => {
+        if (ativo) setHistorico(rows);
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [mes, mesCorrente]);
 
   // Keep the last target so the dialog body doesn't collapse during the exit animation.
   const lastTarget = useRef<DeleteTarget | null>(null);
@@ -96,6 +125,7 @@ export const OperationsHistoryCard = ({
     setIsDeleting(false);
     if (result.ok) {
       setDeleteTarget(null);
+      if (!mesCorrente) setHistorico(await listarOperacoesMes(mes));
       router.refresh();
     } else {
       setError(result.error ?? "Não foi possível desfazer.");
@@ -103,14 +133,25 @@ export const OperationsHistoryCard = ({
     }
   };
 
+  // The dashboard props already carry the current month; past months come
+  // from the server on demand.
+  const noMes = (d: string) => d.startsWith(mes);
+  const opsMes: OperacoesMes = mesCorrente
+    ? {
+        movimentos: movimentos.filter((m) => noMes(m.dataReferencia)),
+        transferencias: transferencias.filter((t) => noMes(t.dataReferencia)),
+        pagamentos: pagamentos.filter((p) => noMes(p.dataReferencia)),
+      }
+    : (historico ?? { movimentos: [], transferencias: [], pagamentos: [] });
+
   // Compromissos settled by an internal transfer show up in the Pagamentos
   // tab — not here, where they'd look like a free money move.
   const settlementIds = new Set(
-    pagamentos.map((p) => p.transferenciaId).filter((id): id is string => id != null),
+    opsMes.pagamentos.map((p) => p.transferenciaId).filter((id): id is string => id != null),
   );
-  const transferenciasVisiveis = transferencias.filter((t) => !settlementIds.has(t.id));
+  const transferenciasVisiveis = opsMes.transferencias.filter((t) => !settlementIds.has(t.id));
 
-  if (movimentos.length === 0 && transferenciasVisiveis.length === 0 && pagamentos.length === 0)
+  if (movimentos.length === 0 && transferencias.length === 0 && pagamentos.length === 0)
     return null;
 
   return (
@@ -142,6 +183,27 @@ export const OperationsHistoryCard = ({
         )}
       >
         <div className="min-h-0 overflow-hidden">
+          <div className="mb-3 flex items-center justify-between rounded-2xl border border-slate-100 bg-slate-50 p-1.5">
+            <button
+              type="button"
+              aria-label="Mês anterior"
+              onClick={() => setMes(shiftMonth(mes, -1))}
+              className={navButtonClass}
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <span className="text-sm font-bold text-slate-800">{formatMonthLabel(mes)}</span>
+            <button
+              type="button"
+              aria-label="Próximo mês"
+              onClick={() => setMes(shiftMonth(mes, 1))}
+              disabled={mesCorrente}
+              className={cn(navButtonClass, "disabled:cursor-not-allowed disabled:opacity-40")}
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+
           <div
             role="tablist"
             aria-label="Tipo de operação"
@@ -170,11 +232,11 @@ export const OperationsHistoryCard = ({
           {error && <p className="mb-2 text-xs font-semibold text-rose-600">{error}</p>}
 
           {/* {aba === "reservas" &&
-            (movimentos.length === 0 ? (
+            (opsMes.movimentos.length === 0 ? (
               <EmptyTab>Nenhum valor guardado ou retirado ainda.</EmptyTab>
             ) : (
               <ul className="space-y-2 border-t border-slate-100 pt-3">
-                {movimentos.map((m) => {
+                {opsMes.movimentos.map((m) => {
                   const isEntrada = m.tipo === "APORTE" || m.tipo === "TRANSFERENCIA_ENTRADA";
                   return (
                     <Row
@@ -211,63 +273,69 @@ export const OperationsHistoryCard = ({
               </ul>
             ))} */}
 
-          {aba === "transferencias" &&
-            (transferenciasVisiveis.length === 0 ? (
-              <EmptyTab>Nenhuma transferência registrada.</EmptyTab>
-            ) : (
-              <ul className="space-y-2 border-t border-slate-100 pt-3">
-                {transferenciasVisiveis.map((t) => (
-                  <Row
-                    key={t.id}
-                    title={t.descricao ?? `${t.origemNome} → ${t.destinoNome}`}
-                    subtitle={`${t.origemNome} → ${t.destinoNome} · ${formatData(t.dataReferencia)}`}
-                  >
-                    <span className="tabular-nums font-bold text-slate-700">
-                      {formatCents(t.valor)}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={`Desfazer transferência de ${formatCents(t.valor)}`}
-                      onClick={() => setDeleteTarget({ kind: "transferencia", t })}
-                      className="rounded-lg p-1.5 text-slate-300 transition-colors hover:bg-rose-50 hover:text-rose-500"
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </Row>
+          {carregando ? (
+            <EmptyTab>Carregando…</EmptyTab>
+          ) : (
+            <>
+              {aba === "transferencias" &&
+                (transferenciasVisiveis.length === 0 ? (
+                  <EmptyTab>Nenhuma transferência registrada.</EmptyTab>
+                ) : (
+                  <ul className="space-y-2 border-t border-slate-100 pt-3">
+                    {transferenciasVisiveis.map((t) => (
+                      <Row
+                        key={t.id}
+                        title={t.descricao ?? `${t.origemNome} → ${t.destinoNome}`}
+                        subtitle={`${t.origemNome} → ${t.destinoNome} · ${formatData(t.dataReferencia)}`}
+                      >
+                        <span className="tabular-nums font-bold text-slate-700">
+                          {formatCents(t.valor)}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Desfazer transferência de ${formatCents(t.valor)}`}
+                          onClick={() => setDeleteTarget({ kind: "transferencia", t })}
+                          className="rounded-lg p-1.5 text-slate-300 transition-colors hover:bg-rose-50 hover:text-rose-500"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </Row>
+                    ))}
+                  </ul>
                 ))}
-              </ul>
-            ))}
 
-          {aba === "pagamentos" &&
-            (pagamentos.length === 0 ? (
-              <EmptyTab>Nenhum pagamento registrado.</EmptyTab>
-            ) : (
-              <ul className="space-y-2 border-t border-slate-100 pt-3">
-                {pagamentos.map((p) => (
-                  <Row
-                    key={p.id}
-                    title={
-                      p.descricao ??
-                      p.compromissoNome ??
-                      (p.natureza === "LIQUIDACAO_FATURA" ? "Fatura do cartão" : "Conta fixa")
-                    }
-                    subtitle={`${p.contaNome} · ${formatData(p.dataReferencia)}`}
-                  >
-                    <span className="tabular-nums font-bold text-slate-600">
-                      −{formatCents(p.valor)}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={`Desfazer pagamento de ${formatCents(p.valor)}`}
-                      onClick={() => setDeleteTarget({ kind: "pagamento", p })}
-                      className="rounded-lg p-1.5 text-slate-300 transition-colors hover:bg-rose-50 hover:text-rose-500"
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </Row>
+              {aba === "pagamentos" &&
+                (opsMes.pagamentos.length === 0 ? (
+                  <EmptyTab>Nenhum pagamento registrado.</EmptyTab>
+                ) : (
+                  <ul className="space-y-2 border-t border-slate-100 pt-3">
+                    {opsMes.pagamentos.map((p) => (
+                      <Row
+                        key={p.id}
+                        title={
+                          p.descricao ??
+                          p.compromissoNome ??
+                          (p.natureza === "LIQUIDACAO_FATURA" ? "Fatura do cartão" : "Conta fixa")
+                        }
+                        subtitle={`${p.contaNome} · ${formatData(p.dataReferencia)}`}
+                      >
+                        <span className="tabular-nums font-bold text-slate-600">
+                          −{formatCents(p.valor)}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Desfazer pagamento de ${formatCents(p.valor)}`}
+                          onClick={() => setDeleteTarget({ kind: "pagamento", p })}
+                          className="rounded-lg p-1.5 text-slate-300 transition-colors hover:bg-rose-50 hover:text-rose-500"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </Row>
+                    ))}
+                  </ul>
                 ))}
-              </ul>
-            ))}
+            </>
+          )}
         </div>
       </div>
 
