@@ -1,15 +1,15 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { ChartArea, Home, Wallet } from "lucide-react";
+import { ChartArea, Home, Wallet, ChartBar } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 type NavItem = "caixa" | "relatorio" | "financas" | "caderninho";
 
 const NAV_ITEMS: { id: NavItem; label: string; icon: typeof Home; href?: string }[] = [
-  { id: "caixa", label: "Hoje", icon: Home, href: "/" },
-  { id: "relatorio", label: "Relatório", icon: ChartArea, href: "/relatorio" },
+  { id: "caixa", label: "Inicio", icon: Home, href: "/" },
+  { id: "relatorio", label: "Relatório", icon: ChartBar, href: "/relatorio" },
   { id: "financas", label: "Finanças", icon: Wallet, href: "/financas" },
 ];
 
@@ -27,15 +27,14 @@ const NavItemContent = ({
   return (
     <div
       className={cn(
-        "flex flex-1 flex-col items-center pb-2",
-        isActive ? "border-brand-blue border-b-3" : "text-white",
+        "flex flex-1 flex-row items-end gap-2",
       )}
     >
-      <Icon className={`h-6 w-6 stroke-2 ${isActive ? "text-brand-blue" : "text-brand-blue/40"}`} />
+      <Icon className={`h-6 w-6 ${isActive ? "text-brand-white" : "text-gray-200 stroke-1"}`} />
       <span
         className={cn(
-          "text-[10px] tracking-regular",
-          isActive ? "font-bold text-brand-blue" : "font-bold text-brand-blue/40",
+          "text-[11px] tracking-regular font-normal",
+          isActive ? "text-brand-white font-bold text-[13px]" : "text-gray-200",
         )}
       >
         {item.label}
@@ -51,7 +50,7 @@ export const BottomNav = () => {
       item.href === "/" ? pathname === "/" : item.href && pathname.startsWith(item.href),
     )?.id ?? "caixa";
   return (
-    <nav className="flex w-full justify-between flex flex-row" aria-label="Navegação principal">
+    <nav className="flex w-full justify-between flex flex-row items-center pb-2" aria-label="Navegação principal">
       {NAV_ITEMS.map((item) => {
         const isActive = item.id === active;
 

@@ -46,20 +46,16 @@ export const GreetingHeader = ({ onOpenRetroactive, children }: GreetingHeaderPr
   const { weekday } = getFormattedDate();
 
   return (
-    <header className="rounded-b-[1.5rem] bg-white p-6 pb-0 pt-2 shadow-sm z-10 relative top-0 left-0 right-0">
+    <header className="rounded-b-[1.5rem] bg-brand-blue p-6 pb-0 pt-2 shadow-sm z-10 relative top-0 left-0 right-0 text-white">
       <div className="flex items-center justify-between text-xl font-bold">
         Mercadinho Jr
         <LogoutButton />
       </div>
-      <span className="flex items-center gap-1 text-sm font-regular text-indigo-500">
+      <span className="flex items-center gap-1 text-xs font-regular text-indigo-500 text-white">
         {weekday}
       </span>
 
-      <div className="mt-3 text-left">
-        {/* <p className="m-1 text-xs text-slate-500">
-          Bora fechar o caixa de hoje de forma rápida e tranquila?
-        </p> */}
-
+      <div className="mt-4 text-left">
         {onOpenRetroactive && (
           <div className="mt-3 border-t border-slate-100 pt-2">
             <button
