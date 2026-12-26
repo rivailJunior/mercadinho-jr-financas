@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { ChartArea, Home, Wallet, ChartBar } from "lucide-react";
+import { ChartBar, Home, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -25,11 +25,7 @@ const NavItemContent = ({
 }: { item: (typeof NAV_ITEMS)[number]; isActive: boolean }) => {
   const Icon = item.icon;
   return (
-    <div
-      className={cn(
-        "flex flex-1 flex-row items-end gap-2",
-      )}
-    >
+    <div className={cn("flex flex-1 flex-row items-end gap-2")}>
       <Icon className={`h-6 w-6 ${isActive ? "text-brand-white" : "text-gray-200 stroke-1"}`} />
       <span
         className={cn(
@@ -50,7 +46,10 @@ export const BottomNav = () => {
       item.href === "/" ? pathname === "/" : item.href && pathname.startsWith(item.href),
     )?.id ?? "caixa";
   return (
-    <nav className="flex w-full justify-between flex flex-row items-center pb-2" aria-label="Navegação principal">
+    <nav
+      className="flex w-full justify-between flex flex-row items-center pb-2"
+      aria-label="Navegação principal"
+    >
       {NAV_ITEMS.map((item) => {
         const isActive = item.id === active;
 

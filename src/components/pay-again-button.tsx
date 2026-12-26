@@ -18,7 +18,12 @@ interface PayAgainButtonProps {
   contaOrigem?: { id: string; nome: string };
 }
 
-export const PayAgainButton = ({ compromissoId, nome, buttonLabel = "Novo pagamento", contaOrigem }: PayAgainButtonProps) => {
+export const PayAgainButton = ({
+  compromissoId,
+  nome,
+  buttonLabel = "Novo pagamento",
+  contaOrigem,
+}: PayAgainButtonProps) => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);

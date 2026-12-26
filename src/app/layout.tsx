@@ -22,9 +22,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className="bg-[#f8ebe5]/80">
-      <body
-        className={`${plusJakartaSans.variable} font-[family-name:var(--font-plus-jakarta)]`}
-      >
+      <body className={`${plusJakartaSans.variable} font-[family-name:var(--font-plus-jakarta)]`}>
         <AppChrome>
           <GreetingHeader>
             <BottomNav />
