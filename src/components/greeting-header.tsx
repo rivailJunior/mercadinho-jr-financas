@@ -46,7 +46,7 @@ export const GreetingHeader = ({ onOpenRetroactive, children }: GreetingHeaderPr
   const { weekday } = getFormattedDate();
 
   return (
-    <header className="rounded-b-[1.5rem] bg-brand-blue p-6 pb-0 pt-2 shadow-sm z-10 relative top-0 left-0 right-0 text-white">
+    <header className="rounded-b-[1.5rem] bg-[#af6f89] p-6 pb-0 pt-2 shadow-sm z-10 relative top-0 left-0 right-0 text-white">
       <div className="flex items-center justify-between text-xl font-bold">
         Mercadinho Jr
         <LogoutButton />
