@@ -6,18 +6,19 @@ import { Toast, type ToastMessage } from "@/components/toast";
 import { reaisToCents } from "@/lib/money";
 import { useDelayedUnmount } from "@/lib/use-delayed-unmount";
 import { cn } from "@/lib/utils";
-import { Check, HandCoins } from "lucide-react";
+import { Check, HandCoins, PlusCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 interface PayAgainButtonProps {
   compromissoId: string;
   nome: string;
+  buttonLabel?: string;
   /** Source account the extra payment leaves from (Conta do Comércio). */
   contaOrigem?: { id: string; nome: string };
 }
 
-export const PayAgainButton = ({ compromissoId, nome, contaOrigem }: PayAgainButtonProps) => {
+export const PayAgainButton = ({ compromissoId, nome, buttonLabel = "Novo pagamento", contaOrigem }: PayAgainButtonProps) => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -70,10 +71,10 @@ export const PayAgainButton = ({ compromissoId, nome, contaOrigem }: PayAgainBut
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mt-2 inline-flex w-full items-center justify-center gap-1 rounded-full bg-indigo-50 px-2.5 py-2 text-[11px] font-bold text-indigo-700 transition-colors hover:bg-indigo-100"
+        className="mt-2 inline-flex w-full items-center justify-center gap-1 rounded-full bg-brand-blue px-2.5 py-2 text-[11px] font-bold text-white transition-colors hover:bg-indigo-100"
       >
-        <HandCoins className="h-3.5 w-3.5" aria-hidden="true" />
-        Pagar novamente
+        <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
+        {buttonLabel}
       </button>
 
       {mounted && (
