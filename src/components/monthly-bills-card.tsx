@@ -149,28 +149,26 @@ export const MonthlyBillsCard = ({ contasFixas, contas, pagoMesAtual }: MonthlyB
                       {formatCents(Math.round(total / 30))}/dia
                     </span>
                   </div>
-                  {c.valorPago > 0 && (
-                    <div className="flex gap-2">
+                  <div className="flex gap-2">
+                    <div className="min-w-0 flex-1">
+                      <PayAgainButton
+                        compromissoId={c.id}
+                        nome={c.nome}
+                        buttonLabel="Novo Pagamento"
+                        contaOrigem={contaOrigemDe(c)}
+                      />
+                    </div>
+                    {c.valorPago > 0 && (
                       <div className="min-w-0 flex-1">
-                        <PayAgainButton
+                        <ConfirmPaidAmountButton
                           compromissoId={c.id}
                           nome={c.nome}
-                          buttonLabel="Novo Pagamento"
-                          contaOrigem={contaOrigemDe(c)}
+                          valorPago={c.valorPago}
+                          buttonLabel="Fechar?"
                         />
                       </div>
-                      {falta > 0 && (
-                        <div className="min-w-0 flex-1">
-                          <ConfirmPaidAmountButton
-                            compromissoId={c.id}
-                            nome={c.nome}
-                            valorPago={c.valorPago}
-                            buttonLabel="Fechar?"
-                          />
-                        </div>
-                      )}
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </li>
               );
             })}
